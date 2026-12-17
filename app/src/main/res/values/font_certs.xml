@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Downloadable font certs removed - using local system fonts instead -->
+    <array name="preloaded_fonts" translatable="false">
+        <item>@font/imperial_script</item>
+        <item>@font/alumni_sans_pinstripe</item>
+    </array>
+</resources>

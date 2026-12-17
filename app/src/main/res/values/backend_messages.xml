@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="operation_failed">İşlem tamamlanamadı. Erişim izinlerini kontrol edip tekrar deneyin.</string>
+    <string name="trash_awaiting_confirmation">Silme onayı bekleniyor</string>
+    <string name="expired_trash_title">Çöp kutusunu temizle</string>
+    <string name="expired_trash_message">Bekleme süresi dolan %d öğe var. Kalıcı olarak silmek istiyor musunuz?</string>
+    <string name="album_copy">Kopyala</string>
+    <string name="album_move">Taşı</string>
+    <string name="album_new_folder">Yeni klasör oluştur</string>
+    <string name="edit_large_image_copy">Bu büyük görsel en fazla 4096 piksel olarak düzenlenir. Orijinali korumak için yeni kopya kaydedebilirsin.</string>
+</resources>

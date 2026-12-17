@@ -1,0 +1,9 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/press_overlay">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#221E22" />
+            <stroke android:width="1dp" android:color="#2EFF8178" />
+            <corners android:radius="@dimen/radius_card" />
+        </shape>
+    </item>
+</ripple>

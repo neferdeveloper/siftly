@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_cover">12dp</dimen>
+    <dimen name="radius_control">16dp</dimen>
+    <dimen name="radius_card">22dp</dimen>
+    <dimen name="radius_sheet">30dp</dimen>
+    <dimen name="sheet_inset">12dp</dimen>
+    <dimen name="sheet_padding">20dp</dimen>
+    <dimen name="duplicate_thumb_size">80dp</dimen>
+    <dimen name="duplicate_thumb_margin">6dp</dimen>
+    <dimen name="page_gap">10dp</dimen>
+    <dimen name="section_gap">12dp</dimen>
+    <dimen name="home_hero_height">126dp</dimen>
+    <dimen name="home_sticker_height">58dp</dimen>
+    <dimen name="home_category_height">94dp</dimen>
+    <dimen name="home_category_padding">12dp</dimen>
+    <dimen name="home_tool_height">62dp</dimen>
+    <dimen name="settings_padding">14dp</dimen>
+</resources>

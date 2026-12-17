@@ -1,0 +1,103 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background" android:orientation="vertical">
+
+    <LinearLayout android:id="@+id/top_bar"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingHorizontal="16dp" android:paddingTop="10dp">
+
+        <com.swipedelete.app.ui.widget.CircleImageButton
+            android:id="@+id/btn_back" style="@style/Widget.Siftly.Back" />
+
+        <TextView style="@style/Widget.Siftly.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="12dp" android:text="@string/home_meme_title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_swipe_meme" style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/meme_tag" android:textAllCaps="false" android:textColor="@color/primary"
+            app:icon="@drawable/ic_tag" app:iconSize="18dp" app:iconTint="@color/primary" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp" android:layout_marginTop="12dp"
+        android:gravity="center_vertical" android:background="@drawable/bg_surface_card"
+        android:paddingStart="16dp" android:paddingEnd="2dp">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp"
+            android:src="@drawable/ic_search" android:contentDescription="@null" app:tint="@color/tertiary" />
+        <EditText android:id="@+id/et_search" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="54dp" android:paddingHorizontal="12dp"
+            android:hint="@string/meme_hint" android:imeOptions="actionSearch" android:inputType="text"
+            android:singleLine="true" android:maxLength="180" android:background="@null"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary"
+            android:importantForAutofill="no" android:textSize="15sp" />
+        <ImageButton android:id="@+id/btn_clear" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_close" android:visibility="gone" android:padding="14dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/meme_clear_search"/>
+    </LinearLayout>
+
+    <HorizontalScrollView android:id="@+id/tag_scroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:clipToPadding="false"
+        android:layout_marginVertical="8dp" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_tags"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            app:singleLine="true" app:chipSpacingHorizontal="8dp" />
+    </HorizontalScrollView>
+
+    <LinearLayout android:id="@+id/scan_panel" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center_vertical"
+        android:background="@drawable/bg_meme_feature" android:layout_marginHorizontal="16dp"
+        android:paddingHorizontal="10dp" android:paddingVertical="9dp">
+        <ImageView android:layout_width="66dp" android:layout_height="54dp"
+            android:src="@drawable/meme_sticker" android:contentDescription="@null" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:paddingHorizontal="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/meme_scan_title" android:textStyle="bold" android:textSize="15sp"
+                android:textColor="@color/text_primary" />
+            <TextView android:id="@+id/scan_status" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textSize="12sp"
+                android:layout_marginTop="3dp" android:textColor="#C1DFD5" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_scan"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minWidth="68dp" android:minHeight="48dp" android:text="@string/meme_scan"
+            android:textAllCaps="false" android:textColor="@color/background"
+            android:enabled="false" app:cornerRadius="24dp" app:backgroundTint="@color/tertiary" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/result_bar" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="48dp"
+        android:gravity="center_vertical" android:paddingHorizontal="18dp">
+        <TextView android:id="@+id/result_count" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:textColor="@color/text_primary" android:textSize="16sp"
+            android:accessibilityLiveRegion="polite" android:textStyle="bold" />
+        <TextView android:id="@+id/btn_reset" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:gravity="center" android:text="@string/meme_reset"
+            android:textColor="@color/primary" android:textSize="13sp" android:visibility="gone"
+            android:background="?attr/selectableItemBackground" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_memes"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingHorizontal="11dp" android:paddingBottom="104dp" />
+
+        <ProgressBar android:id="@+id/progress" android:layout_width="40dp" android:layout_height="40dp"
+            android:indeterminateTint="@color/primary" android:layout_gravity="center" />
+
+        <LinearLayout android:id="@+id/empty_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:layout_marginBottom="48dp" android:paddingHorizontal="20dp"
+            android:orientation="vertical" android:gravity="center" android:visibility="gone">
+            <TextView android:id="@+id/empty_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/meme_no_results" android:textColor="@color/text_primary" android:textSize="18sp" />
+            <TextView android:id="@+id/empty_tip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="@string/meme_empty_tip" android:gravity="center"
+                android:textColor="@color/text_secondary" android:textSize="14sp" />
+            <Button android:id="@+id/btn_retry" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/meme_retry" android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

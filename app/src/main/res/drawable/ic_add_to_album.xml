@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Folder body -->
+    <path
+        android:pathData="M20,6H12L10,4H4C2.9,4 2,4.9 2,6V18C2,19.1 2.9,20 4,20H20C21.1,20 22,19.1 22,18V8C22,6.9 21.1,6 20,6Z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.85"/>
+    <!-- Plus sign -->
+    <path
+        android:pathData="M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="1.0"/>
+</vector>

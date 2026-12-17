@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_edit_media_contentdescription_1" formatted="false">Önizleme</string>
+    <string name="activity_edit_media_contentdescription_2" formatted="false">Draw base</string>
+    <string name="activity_edit_media_contentdescription_3" formatted="false">Kapat</string>
+    <string name="activity_edit_media_text_4" formatted="false">Düzenle</string>
+    <string name="activity_edit_media_text_5" formatted="false">Kaydet</string>
+    <string name="dialog_tag_input_text_6" formatted="false">Etiket yaz</string>
+    <string name="dialog_tag_input_hint_7" formatted="false">yaz tatili</string>
+    <string name="fragment_favorites_text_8" formatted="false">Henüz favori yok</string>
+    <string name="fragment_favorites_text_9" formatted="false">Kaydırma sırasında kalp ile favorile.</string>
+    <string name="fragment_meme_swipe_text_13" formatted="false">Hepsi etiketlendi!</string>
+    <string name="fragment_meme_swipe_hint_14" formatted="false">Tag ekle... (Enter ile kaydet)</string>
+    <string name="fragment_meme_swipe_contentdescription_15" formatted="false">Tag ekle</string>
+    <string name="fragment_meme_swipe_contentdescription_16" formatted="false">Atla</string>
+    <string name="fragment_meme_swipe_contentdescription_17" formatted="false">Sonraki</string>
+    <string name="fragment_settings_text_18" formatted="false">14 gün</string>
+    <string name="fragment_settings_text_19" formatted="false">30 gün</string>
+    <string name="fragment_swipe_text_20" formatted="false">KARIŞIK</string>
+    <string name="fragment_swipe_text_21" formatted="false">FOTOĞRAF</string>
+    <string name="fragment_swipe_text_22" formatted="false">VİDEO</string>
+    <string name="fragment_swipe_contentdescription_23" formatted="false">Date filter</string>
+    <string name="fragment_swipe_text_24" formatted="false">Tüm tarihler</string>
+    <string name="fragment_swipe_contentdescription_25" formatted="false">Blur background</string>
+    <string name="fragment_swipe_contentdescription_26" formatted="false">Media</string>
+    <string name="fragment_swipe_text_27" formatted="false">—</string>
+    <string name="fragment_swipe_text_28" formatted="false">·</string>
+    <string name="fragment_swipe_contentdescription_29" formatted="false">Sil</string>
+    <string name="fragment_swipe_contentdescription_30" formatted="false">Albüme Ekle</string>
+    <string name="fragment_swipe_contentdescription_31" formatted="false">Önizle</string>
+    <string name="fragment_swipe_contentdescription_32" formatted="false">Sakla</string>
+</resources>

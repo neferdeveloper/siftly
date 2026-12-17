@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="page_gap">14dp</dimen>
+    <dimen name="section_gap">18dp</dimen>
+    <dimen name="home_hero_height">158dp</dimen>
+    <dimen name="home_sticker_height">70dp</dimen>
+    <dimen name="home_category_height">104dp</dimen>
+    <dimen name="home_category_padding">16dp</dimen>
+    <dimen name="home_tool_height">72dp</dimen>
+    <dimen name="settings_padding">18dp</dimen>
+</resources>

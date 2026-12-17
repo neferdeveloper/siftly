@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siftly</string>
+
+    <!-- Tab labels -->
+
+    <!-- Main screen -->
+    <string name="all_reviewed">Tüm medyalar incelendi!</string>
+    <string name="swipe_done_body">Harika iş. Galerindeki her şeyi gözden geçirdin.</string>
+    <string name="swipe_done_chip">%1$d saklandı · %2$d çöpe atıldı</string>
+    <string name="swipe_done_home">Ana sayfaya dön</string>
+    <string name="preview_zoom_hint">Yakınlaştırmak için iki parmağınla aç</string>
+    <string name="preview_zoom_percent">%%%d</string>
+    <string name="select_date_range">Tarih Aralığı Seç</string>
+    <string name="share">Paylaş</string>
+    <string name="share_failed">Paylaşım başarısız</string>
+    <string name="undo">Geri al</string>
+    <string name="undo_done">Geri alındı</string>
+    <string name="date_pick_start_desc">İncelemeye nereden başlamak istersin?</string>
+    <string name="date_pick_end_desc">Başlangıçtan önceki tarihler seçilemez.</string>
+    <string name="date_start_label">Başlangıç</string>
+    <string name="date_end_label">Bitiş</string>
+    <string name="date_go_end">Bitiş tarihine geç</string>
+    <string name="date_apply_range">Bu aralığı kullan</string>
+    <string name="date_prev_month">Önceki ay</string>
+    <string name="date_next_month">Sonraki ay</string>
+    <string name="date_pick_start_title">Başlangıç tarihini seç</string>
+    <string name="date_pick_end_title">Bitiş tarihini seç</string>
+    <string name="date_range_label">%1$s → %2$s</string>
+    <string name="hide_favorites">Favorileri gizle</string>
+    <string name="show_favorites">Favorileri göster</string>
+    <string name="copied">Panoya kopyalandı</string>
+    <string name="copy_failed">Kopyalama başarısız</string>
+    <string name="copy_to_clipboard">Panoya Kopyala</string>
+    <string name="apply">Uygula</string>
+    <string name="cancel">Vazgeç</string>
+
+    <!-- Info boxes -->
+    <string name="album">Albüm</string>
+    <string name="file_size">Boyut</string>
+
+    <!-- Swipe hints -->
+    <string name="swipe_left_hint">SİL</string>
+    <string name="swipe_right_hint">SAKLA</string>
+
+    <!-- Trash screen -->
+    <string name="trash_title">Çöp Kutusu</string>
+    <string name="trash_empty">Çöp kutusu boş</string>
+    <string name="trash_empty_desc">Sola kaydırdığınız fotoğraf ve videolar burada görünür</string>
+    <string name="trash_empty_button">ÇÖP KUTUSUNU BOŞALT</string>
+    <string name="days_remaining">%d gün kaldı</string>
+    <string name="deleted_today">Silme onayı bekliyor</string>
+    <string name="restore">GERİ GETİR</string>
+    <string name="delete_permanent">KALICI OLARAK SİL</string>
+    <string name="restore_selected">Seçilenleri Geri Getir</string>
+    <string name="delete_selected">Seçilenleri Sil</string>
+    <string name="select_all">Tümünü Seç</string>
+    <string name="trash_summary">%1$d öğe · %2$s · silmek için onay gerekir</string>
+    <string name="trash_selected">%d seçili</string>
+
+    <!-- Confirm dialogs -->
+    <string name="confirm_delete_title">Kalıcı Olarak Sil</string>
+    <string name="confirm_delete_msg">Bu medya kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="confirm_empty_trash_title">Çöp Kutusunu Boşalt</string>
+    <string name="confirm_empty_trash_msg">Çöp kutusundaki tüm medyalar kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="confirm_empty_trash_msg_with_size">Çöp kutusundaki tüm medyalar kalıcı olarak silinecek.\n%s alan boşalacak. Bu işlem geri alınamaz.</string>
+    <string name="trash_empty_button_with_size">ÇÖP KUTUSUNU BOŞALT · %s</string>
+    <string name="confirm_delete_selected_msg">Seçilen %d medya kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="confirm">Onayla</string>
+    <string name="restored_success">Geri getirildi</string>
+    <string name="deleted_success">Silindi</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_subtitle">Siftly deneyimini kendi ritmine göre ayarla.</string>
+    <string name="settings_hide_duration">Saklama süresi</string>
+    <string name="settings_hide_duration_desc">Sağa kaydırdıkların bu süre boyunca gizlenir.</string>
+    <string name="settings_hide_days">%d gün</string>
+    <string name="settings_swipe_threshold">Kaydırma hassasiyeti</string>
+    <string name="settings_swipe_threshold_desc">Kartın karar vermesi için gereken sürükleme mesafesi.</string>
+    <string name="settings_auto_delete">Otomatik Silme</string>
+    <string name="settings_auto_delete_desc">Süre dolunca uygulama açılışında kalıcı silme için onay istenir.</string>
+    <string name="settings_trash_duration">Çöp kutusu süresi</string>
+    <string name="settings_reset_skipped">Saklananları sıfırla</string>
+    <string name="settings_reset_skipped_desc">Son %1$d günde saklanan %2$d öğeyi tekrar kaydırma akışına getir.</string>
+    <string name="settings_reset_confirm">Tüm saklanan medyalar sıfırlanacak ve tekrar gösterilecek. Onaylıyor musunuz?</string>
+    <string name="settings_reset_action">Sıfırla</string>
+    <string name="settings_sensitivity_low">Düşük</string>
+    <string name="settings_sensitivity_mid">Orta</string>
+    <string name="settings_sensitivity_high">Yüksek</string>
+    <string name="reset_done">Sıfırlama tamamlandı</string>
+
+    <!-- Favorites -->
+
+    <!-- Permissions -->
+    <string name="permission_denied">İzin verilmedi. Ayarlardan izin verebilirsiniz.</string>
+
+    <!-- Preview -->
+    <string name="video_duration">Süre: %s</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_swipe">Kaydır</string>
+    <string name="nav_trash">Çöp Kutusu</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Misc -->
+    <string name="loading">Yükleniyor…</string>
+
+    <!-- Home dashboard -->
+    <string name="home_headline">Galerini temizle</string>
+    <string name="home_subhead">Kaydır, ayıkla, yer aç.</string>
+    <string name="home_mixed_title">Karışık kaydır</string>
+    <string name="home_mixed_desc">Fotoğraf ve videoyu birlikte tara</string>
+    <string name="home_photos_title">Fotoğraflar</string>
+    <string name="home_videos_title">Videolar</string>
+    <string name="home_favorites_title">Favoriler</string>
+    <string name="favorite_badge_photo">Favori</string>
+    <string name="favorite_badge_video">Video</string>
+    <string name="favorite_desc">%d korunan öğe · Bir öğeye dokunarak kaydırmaya devam et.</string>
+    <string name="trash_restore_action">Galerime geri getir</string>
+    <string name="trash_delete_action">Kalıcı olarak sil</string>
+    <string name="tag_save">Etiketi kaydet</string>
+    <string name="home_trash_title">Çöp kutusu</string>
+    <string name="home_tools_label">Araçlar</string>
+    <string name="home_albums_title">Albümler</string>
+    <string name="album_picker_desc">Bir klasör seç; yalnızca o albümde kaydır.</string>
+    <string name="album_search_hint">Albüm ara</string>
+    <string name="album_back">Geri</string>
+    <string name="album_add">Albüme ekle</string>
+    <string name="album_empty">Albüm bulunamadı</string>
+    <string name="home_meme_title">Mizah ara</string>
+    <string name="home_duplicates_title">Tekrarlayanlar</string>
+    <string name="home_media_count">%d öğe</string>
+    <string name="home_kept_count">%d öğe</string>
+    <string name="home_mixed_count">%d öğe · Fotoğraf + video</string>
+
+    <!-- Tags -->
+    <string name="add_tag">Etiket Ekle</string>
+
+    <!-- Edit media -->
+    <string name="edit_crop">Kırp</string>
+    <string name="edit_draw">Çiz</string>
+    <string name="edit_undo">Geri al</string>
+    <string name="edit_rotate">Döndür</string>
+    <string name="edit_save_changes">Değişiklikleri kaydet</string>
+    <string name="edit_crop_hint">Kırp: serbest çerçeveyi sürükle, fotoğrafı iki parmakla yaklaştır</string>
+    <string name="save_choice_title">Nasıl kaydedilsin?</string>
+    <string name="save_choice_body">Orijinali güncelleyebilir veya düzenlenmiş halini yeni bir kopya olarak saklayabilirsin.</string>
+    <string name="save_overwrite">Orijinalin üstüne</string>
+    <string name="save_overwrite_hint">Aynı dosyayı günceller</string>
+    <string name="save_copy">Yeni kopya</string>
+    <string name="save_copy_hint">Orijinal dosya korunur</string>
+
+    <!-- Duplicates -->
+    <string name="duplicate_pick_folder_title">Hangi klasördeki kopyalar silinsin?</string>
+    <string name="duplicate_pick_folder_msg">Seçilmeyen klasörlerdeki kopyalar korunur. Tüm klasörler seçilirse en yeni kopya saklanır.</string>
+    <string name="duplicate_delete_from_folders">Seçilenleri sil</string>
+    <string name="duplicate_no_folder">Silmek için kopyalara dokun</string>
+    <string name="duplicate_selection_hint">Silmek istediklerine dokun. Basılı tutunca önizlenir.</string>
+    <string name="duplicate_selected_count">%1$d kopya silinecek</string>
+    <string name="duplicate_select_group">Tümünü seç</string>
+    <string name="duplicate_clear_group">Seçimi kaldır</string>
+    <string name="duplicate_keep_newest">En yeni kopya saklanır, diğerleri silinir.</string>
+    <string name="analyze_start">Analiz Başlat</string>
+    <string name="duplicate_scan_idle">Galeriyi tarayıp birebir kopyaları, benzer fotoğrafları ve benzer videoları bul.</string>
+    <string name="duplicate_savings_label">kurtarılabilir</string>
+    <string name="duplicate_empty_title">Tekrar eden yok!</string>
+    <string name="duplicate_empty_body">Galerinde kopyalanan dosya bulunamadı.</string>
+    <string name="duplicate_delete_selected">Seçili kopyaları sil</string>
+    <string name="duplicate_delete_action">Seçili kopyaları sil · %1$s</string>
+    <string name="duplicate_group_count">%1$d kopya</string>
+    <string name="duplicate_keep_badge">Saklanacak</string>
+    <string name="duplicate_from_folders">Silinecek: %1$s</string>
+</resources>

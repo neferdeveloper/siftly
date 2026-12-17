@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="5dp" android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_surface_card"
+    android:orientation="vertical" android:focusable="true">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="164dp">
+        <ImageView android:id="@+id/iv_thumb" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="@null" />
+        <View android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@drawable/bg_hero_scrim" />
+        <TextView android:id="@+id/play_overlay" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="bottom|start"
+            android:layout_margin="12dp" app:drawableStartCompat="@drawable/ic_play" android:drawablePadding="4dp"
+            android:textColor="@color/text_primary" android:textSize="12sp" android:textStyle="bold" />
+        <ImageButton android:id="@+id/btn_meme_favorite" android:layout_width="48dp"
+            android:layout_height="48dp" android:layout_gravity="top|end" android:padding="13dp"
+            android:background="@drawable/bg_meme_control" android:contentDescription="@string/meme_favorite_add" />
+        <ImageButton android:id="@+id/btn_options" android:layout_width="48dp"
+            android:layout_height="48dp" android:layout_gravity="bottom|end" android:padding="13dp"
+            android:background="@drawable/bg_meme_control" android:src="@drawable/ic_meme_more"
+            android:contentDescription="@string/meme_actions" app:tint="@color/text_primary" />
+    </FrameLayout>
+    <TextView android:id="@+id/tv_reason" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingHorizontal="10dp" android:paddingVertical="9dp"
+        android:textColor="@color/tertiary" android:textSize="12sp" android:visibility="gone" />
+</LinearLayout>

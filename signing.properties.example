@@ -1,0 +1,6 @@
+# Bu dosyayı 'signing.properties' olarak kopyalayın ve kendi anahtarlarınızı yazın.
+# signing.properties dosyası .gitignore ile depo dışında tutulur.
+storeFile=release.jks
+storePassword=degistir
+keyAlias=siftly
+keyPassword=degistir

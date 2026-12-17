@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Kept for swipe feedback bindings; Figma has no ambient glow, so they stay invisible. -->
+    <View
+        android:id="@+id/glow_left"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <View
+        android:id="@+id/glow_right"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- ===== TOP GRADIENT OVERLAY ===== -->
+    <View
+        android:id="@+id/top_gradient_overlay"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_top_gradient"
+        android:elevation="6dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- ===== TOP APP BAR — Liquid Glass floating pill ===== -->
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp"
+        android:elevation="10dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:id="@+id/filter_chips"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_filter_capsule"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="5dp"
+                android:paddingEnd="5dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp">
+
+                <TextView
+                    android:id="@+id/chip_mixed"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_filter_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif"
+                    android:text="KARIŞIK"
+                    android:textColor="@color/primary"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.04" />
+
+                <TextView
+                    android:id="@+id/chip_photos"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif"
+                    android:text="FOTOĞRAF"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.04" />
+
+                <TextView
+                    android:id="@+id/chip_videos"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif"
+                    android:text="VİDEO"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.04" />
+
+                <com.swipedelete.app.ui.widget.CircleImageButton
+                    android:id="@+id/btn_date_filter"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_glass_circle"
+                    android:src="@drawable/ic_calendar"
+                    android:padding="10dp"
+                    android:contentDescription="Date filter" />
+
+        <com.swipedelete.app.ui.widget.CircleImageButton
+            android:id="@+id/btn_hide_favorites"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_glass_circle"
+            android:src="@drawable/ic_heart_off"
+            android:padding="9dp"
+            android:contentDescription="@string/hide_favorites" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_date_filter"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:text="Tüm tarihler"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:chipBackgroundColor="#A8202020"
+            app:chipStrokeColor="#3DFFFFFF"
+            app:chipStrokeWidth="1dp"
+            app:closeIconVisible="true"
+            app:closeIconTint="@color/text_primary" />
+
+    </LinearLayout>
+
+    <!-- ===== FULL SCREEN MEDIA CARD ===== -->
+    <FrameLayout
+        android:id="@+id/card_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- THE MAIN SWIPABLE CARD - full screen -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/swipe_card"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:cardCornerRadius="0dp"
+            app:cardBackgroundColor="@color/black"
+            app:cardElevation="0dp">
+
+            <!-- Blurred background (centerCrop) -->
+            <ImageView
+                android:id="@+id/iv_blur_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:alpha="0.55"
+                android:contentDescription="Blur background"
+                android:visibility="gone" />
+
+            <!-- Dark tint overlay on blur bg -->
+            <View
+                android:id="@+id/blur_tint"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#66000000"
+                android:visibility="gone" />
+
+            <!-- Media: image -->
+            <ImageView
+                android:id="@+id/iv_media"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Media" />
+
+            <!-- Media: video player -->
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/player_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                app:use_controller="false"
+                app:resize_mode="fit" />
+
+            <FrameLayout
+                android:id="@+id/stamp_keep"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="168dp"
+                android:alpha="0"
+                android:background="@drawable/bg_stamp_keep"
+                android:paddingHorizontal="22dp"
+                android:paddingVertical="10dp"
+                android:rotation="-12">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.08"
+                    android:text="@string/swipe_right_hint"
+                    android:textColor="@color/primary"
+                    android:textSize="34sp" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/stamp_delete"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="168dp"
+                android:alpha="0"
+                android:background="@drawable/bg_stamp_delete"
+                android:paddingHorizontal="22dp"
+                android:paddingVertical="10dp"
+                android:rotation="12">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.08"
+                    android:text="@string/swipe_left_hint"
+                    android:textColor="@color/secondary"
+                    android:textSize="34sp" />
+            </FrameLayout>
+
+            <!-- Favorite stamp overlay (swipe UP) -->
+            <FrameLayout
+                android:id="@+id/stamp_favorite"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0"
+                android:background="#33FFD700">
+                <ImageView
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:layout_gravity="center_horizontal|bottom"
+                    android:layout_marginBottom="160dp"
+                    android:src="@drawable/ic_favorite"
+                    app:tint="#FFD700" />
+            </FrameLayout>
+
+            <!-- Video duration badge (top-left) — Liquid Glass badge -->
+            <TextView
+                android:id="@+id/tv_video_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginTop="64dp"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/bg_glass_badge"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/text_primary"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- BOTTOM GRADIENT overlay -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_bottom_gradient" />
+
+            <!--
+                Bottom info overlay is pinned to the screen (outside the card)
+                so album, size and date stay put while the photo swipes.
+            -->
+
+        </androidx.cardview.widget.CardView>
+
+        <LinearLayout
+            android:id="@+id/info_overlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="96dp"
+            android:paddingBottom="196dp">
+
+            <TextView
+                android:id="@+id/tv_album"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:shadowColor="#E6000000"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="10"
+                android:text="Albüm"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#E6000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="8"
+                    android:text="—"
+                    android:textColor="#F2FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="4dp"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#E6000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="8"
+                    android:text="·"
+                    android:textColor="#F2FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_type"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#E6000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="8"
+                    android:text="—"
+                    android:textColor="#F2FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:shadowColor="#E6000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="8"
+                android:textColor="#E6ABABAB"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="36dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:background="@drawable/bg_done_icon">
+
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_check"
+                    app:tint="@color/primary" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/all_reviewed"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp" />
+
+            <TextView
+                android:id="@+id/tv_done_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:text="@string/swipe_done_body"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tv_done_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_chip_active"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/swipe_done_chip"
+                android:textColor="@color/primary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btn_done_home"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_btn_primary"
+                android:gravity="center"
+                android:text="@string/swipe_done_home"
+                android:textColor="@color/black"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- Loading -->
+        <ProgressBar
+            android:id="@+id/progress_loading"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/primary"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- ===== ACTION ROW — Liquid Glass floating pill ===== -->
+    <LinearLayout
+        android:id="@+id/action_row"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="110dp"
+        android:layout_marginHorizontal="10dp"
+        android:elevation="10dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- DELETE button — Liquid Glass red circle -->
+        <com.swipedelete.app.ui.widget.CircleImageButton
+            android:id="@+id/btn_delete"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_trash"
+            android:background="@drawable/bg_btn_delete"
+            app:tint="@color/background"
+            android:padding="16dp"
+            android:contentDescription="Sil" />
+
+        <!-- Tools: share · tag · heart · album · edit. Equal gaps, no overlap. -->
+        <com.swipedelete.app.ui.widget.SwipeToolsRow
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/btn_share"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:contentDescription="@string/share"
+                android:src="@drawable/ic_share" />
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/btn_tag"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:src="@drawable/ic_tag"
+                android:contentDescription="@string/add_tag" />
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/btn_favorite"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:src="@drawable/ic_favorite_border"
+                android:contentDescription="Favori" />
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/btn_add_to_album"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:src="@drawable/ic_add_to_album"
+                android:contentDescription="Albüme Ekle" />
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/btn_edit"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:src="@drawable/ic_sliders"
+                android:contentDescription="Düzenle" />
+
+        </com.swipedelete.app.ui.widget.SwipeToolsRow>
+
+        <!-- Hidden preview button (kept for binding) -->
+        <com.swipedelete.app.ui.widget.CircleImageButton
+            android:id="@+id/btn_preview"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            android:contentDescription="Önizle" />
+
+        <!-- KEEP button — Liquid Glass green circle -->
+        <com.swipedelete.app.ui.widget.CircleImageButton
+            android:id="@+id/btn_keep"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_check"
+            android:background="@drawable/bg_btn_keep"
+            app:tint="@color/background"
+            android:padding="16dp"
+            android:contentDescription="Sakla" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

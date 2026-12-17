@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="LiquidGlassView">
+        <attr name="lgCornerRadius" format="dimension" />
+        <attr name="lgTint" format="color" />
+        <attr name="lgStroke" format="color" />
+        <attr name="lgRimColor" format="color" />
+        <attr name="lgRimIntensity" format="float" />
+        <attr name="lgShape" format="enum">
+            <enum name="roundRect" value="0" />
+            <enum name="oval" value="1" />
+            <enum name="capsule" value="2" />
+        </attr>
+    </declare-styleable>
+</resources>

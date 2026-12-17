@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core background palette (from stitch design) -->
+    <color name="black">#FF000000</color>
+    <color name="background">#0D0E11</color>
+    <color name="background_dark">#FF0E0E0E</color>
+    <color name="background_card">#1B1D22</color>
+    <color name="surface">#191B20</color>
+    <color name="sheet_surface">#1B1D22</color>
+    <color name="sheet_row">#292C32</color>
+    <color name="field_surface">#111317</color>
+    <color name="rim">#19FFFFFF</color>
+    <color name="press_overlay">#20FFFFFF</color>
+    <color name="nav_active_fill">#218EFF71</color>
+    <color name="surface_dark">#FF191919</color>
+    <color name="surface_container">#FF191919</color>
+    <color name="surface_container_high">#FF1F1F1F</color>
+    <color name="surface_elevated">#FF262626</color>
+    <color name="surface_bright">#FF2C2C2C</color>
+
+    <!-- Primary: neon green #8EFF71 -->
+    <color name="primary">#FF8EFF71</color>
+    <color name="primary_dim">#FF80F064</color>
+    <color name="primary_container">#FF49B732</color>
+    <color name="on_primary">#FF0D6100</color>
+    <color name="accent_green">#FF8EFF71</color>
+    <color name="accent_green_dark">#FF49B732</color>
+    <color name="accent_green_light">#FF80F064</color>
+    <color name="accent_green_glow">#338EFF71</color>
+
+    <!-- Secondary: coral red #FF7166 -->
+    <color name="secondary">#FFFF7166</color>
+    <color name="secondary_dim">#FFE51A22</color>
+    <color name="secondary_container">#FFC00014</color>
+    <color name="on_secondary">#FF4A0003</color>
+    <color name="accent_red">#FFFF7351</color>
+    <color name="accent_red_dark">#FFD32F2F</color>
+    <color name="accent_red_light">#FFFF7166</color>
+    <color name="accent_red_glow">#33FF7351</color>
+
+    <!-- Tertiary: cyan #9FFAFF -->
+    <color name="tertiary">#FF9FFAFF</color>
+    <color name="tertiary_dim">#FF00E5EE</color>
+
+    <!-- Text colors -->
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="on_surface">#FFFFFFFF</color>
+    <color name="text_secondary">#B9BDC6</color>
+    <color name="on_surface_variant">#B9BDC6</color>
+    <color name="text_hint">#66FFFFFF</color>
+    <color name="text_disabled">#40FFFFFF</color>
+
+    <!-- Liquid glass backgrounds (semi-transparent) -->
+    <color name="glass_bg">#99262626</color>
+    <color name="glass_bg_light">#22FFFFFF</color>
+    <color name="glass_border">#26FFFFFF</color>
+    <color name="glass_overlay">#66262626</color>
+
+    <!-- Tab / nav colors -->
+    <color name="tab_selected">#FFFFFFFF</color>
+    <color name="tab_unselected">#66FFFFFF</color>
+    <color name="nav_bg">#E61A1A1A</color>
+
+    <!-- Info boxes -->
+    <color name="info_box_bg">#14FFFFFF</color>
+    <color name="info_box_border">#14FFFFFF</color>
+
+    <!-- Overlay colors for swipe feedback -->
+    <color name="overlay_keep">#338EFF71</color>
+    <color name="overlay_delete">#33FF7351</color>
+
+    <!-- Trash badges -->
+    <color name="badge_warning">#FFFFC107</color>
+    <color name="badge_danger">#FFFF7166</color>
+    <color name="badge_on_warning">#FF000000</color>
+
+    <!-- App launcher icon background -->
+    <color name="ic_launcher_background">#FF0E0E0E</color>
+</resources>

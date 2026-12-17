@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_overwrite_jpeg_hint">Dosya JPEG biçimine dönüştürülerek güncellenir</string>
+    <string name="edit_memory_error">Görseli bu boyutta kaydetmek için yeterli bellek yok. Daha küçük bir alan kırpıp tekrar deneyebilirsin.</string>
+</resources>

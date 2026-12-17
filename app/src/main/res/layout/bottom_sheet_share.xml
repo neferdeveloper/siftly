@@ -1,0 +1,29 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Siftly.Sheet">
+
+    <View style="@style/Widget.Siftly.Handle" />
+
+    <TextView
+        style="@style/Widget.Siftly.SheetTitle"
+        android:layout_marginBottom="8dp"
+        android:text="@string/meme_actions" />
+
+    <TextView
+        android:id="@+id/btn_action_tag"
+        style="@style/Widget.Siftly.Action"
+        android:drawableStart="@drawable/ic_tag"
+        android:text="@string/add_tag"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/btn_action_share"
+        style="@style/Widget.Siftly.Action"
+        android:drawableStart="@drawable/ic_share"
+        android:text="@string/share" />
+
+    <TextView
+        android:id="@+id/btn_action_copy"
+        style="@style/Widget.Siftly.Action"
+        android:drawableStart="@drawable/ic_copy_sheet"
+        android:text="@string/copy_to_clipboard" />
+</LinearLayout>
