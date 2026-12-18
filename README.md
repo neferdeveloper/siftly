@@ -15,6 +15,7 @@ Galerinizi kaydırarak temizleyen çevrimdışı Android uygulaması: sola kayd�
   (`scenes.onnx` modeli uygulamaya gömülüdür, çevrimdışı çalışır).
 - **Ayarlar:** saklama süresi, kaydırma hassasiyeti, otomatik silme onayı, çöp kutusu süresi.
 - Modern Android 13+ fotoğraf/video izinleri; eski sürümler için uyumluluk.
+- Arayüz yazı tipleri Imperial Script ve Lexend'dir (SIL OFL 1.1).
 
 ## İndirme
 

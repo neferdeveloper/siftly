@@ -18,8 +18,11 @@ lisansına tabidir.
 | BlurView | Apache-2.0 | https://github.com/Dimezis/BlurView |
 | Kotlin / kotlinx.coroutines | Apache-2.0 | https://github.com/JetBrains/kotlin |
 | JUnit, AndroidX Test, Espresso (test) | EPL-1.0 / Apache-2.0 | https://junit.org |
+| Imperial Script yazı tipi | SIL Open Font License 1.1 | `app/src/main/assets/licenses/IMPERIAL_SCRIPT_OFL.txt` — https://github.com/googlefonts/imperial-script |
+| Lexend yazı tipi | SIL Open Font License 1.1 | `app/src/main/assets/licenses/LEXEND_OFL.txt` — https://github.com/googlefonts/lexend |
 
 ## Notlar
 
 - `scenes.onnx` modeli TinyCLIP lisansı ve yukarıdaki bileşenlerin lisansları kapsamında dağıtılır.
 - Uygulama logosu ve metin varlıkları proje sahibine aittir.
+- `imperial_script_regular.ttf` ve `lexend_variable.ttf` yazı tipleri SIL OFL 1.1 kapsamında dağıtılır; lisans metinleri `app/src/main/assets/licenses/` altındadır.
