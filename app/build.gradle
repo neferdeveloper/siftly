@@ -4,6 +4,57 @@ plugins {
     id 'com.google.devtools.ksp'
 }
 
+// Resource shrinking alone would not remove unreferenced files from debug APKs.
+abstract class PrepareSiftlyResources extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getSourceDirectory()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @javax.inject.Inject
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction
+    void stageResources() {
+        def source = sourceDirectory
+        def output = outputDirectory
+        fileSystemOperations.sync {
+            from(source)
+            into(output)
+            exclude '**/cop_bosaltma.mp3', '**/saga_kaydirma.mp3', '**/sola_kaydirma.mp3'
+        }
+    }
+}
+
+def prepareSiftlyResources = tasks.register('prepareSiftlyResources', PrepareSiftlyResources) {
+    sourceDirectory.set(layout.projectDirectory.dir('src/main/res'))
+    outputDirectory.set(layout.buildDirectory.dir('generated/res/siftly'))
+}
+
+
+abstract class StageSiftlyNotices extends DefaultTask {
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getNoticesFile()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void stageNotices() {
+        def noticesDir = outputDirectory.dir('licenses').get().asFile
+        noticesDir.mkdirs()
+        new File(noticesDir, 'THIRD_PARTY_NOTICES.md').bytes = noticesFile.get().asFile.bytes
+    }
+}
+
+def stageSiftlyNotices = tasks.register('stageSiftlyNotices', StageSiftlyNotices) {
+    noticesFile.set(rootProject.layout.projectDirectory.file('THIRD_PARTY_NOTICES.md'))
+    outputDirectory.set(layout.buildDirectory.dir('generated/assets/siftlyNotices'))
+}
+
 def releaseSigning = new Properties()
 def signingFile = rootProject.file('signing.properties')
 if (signingFile.exists()) signingFile.withInputStream { releaseSigning.load(it) }
@@ -16,6 +67,16 @@ android {
     // Keep a universal build by default. -PphoneArm64 omits unused native libraries.
     packaging {
         jniLibs.useLegacyPackaging = true
+    }
+
+    // All variants use the same filtered resource tree, including debug.
+    sourceSets {
+        main.res.setSrcDirs([])
+    }
+
+    androidResources {
+        // SoundPool loads raw resources through an AssetFileDescriptor.
+        noCompress += "wav"
     }
 
     defaultConfig {
@@ -60,6 +121,17 @@ android {
     }
     buildFeatures {
         viewBinding true
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.res.addGeneratedSourceDirectory(prepareSiftlyResources) { task ->
+            task.outputDirectory
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(stageSiftlyNotices) { task ->
+            task.outputDirectory
+        }
     }
 }
 

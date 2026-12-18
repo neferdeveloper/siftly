@@ -35,9 +35,9 @@ class SoundManager(context: Context) {
         pool.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) loadedSounds.add(sampleId)
         }
-        soundSwipeRight = pool.load(context, R.raw.saga_kaydirma, 1)
-        soundSwipeLeft = pool.load(context, R.raw.sola_kaydirma, 1)
-        soundTrashEmpty = pool.load(context, R.raw.cop_bosaltma, 1)
+        soundSwipeRight = pool.load(context, R.raw.siftly_swipe_keep, 1)
+        soundSwipeLeft = pool.load(context, R.raw.siftly_swipe_trash, 1)
+        soundTrashEmpty = pool.load(context, R.raw.siftly_empty_trash, 1)
     }
 
     fun playSwipeRight() = playIfLoaded(soundSwipeRight)

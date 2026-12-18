@@ -47,5 +47,8 @@ debug anahtarıyla imzalanır.
 
 ## Lisans
 
-MIT — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+Siftly’nin kendi kaynak kodu MIT lisanslıdır — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
 Üçüncü taraf bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Yeni derlemelerde özgün UI sesleri kullanılır. Paket içeriğini doğrulamak için
+`python tools/check_apk_licenses.py <apk-yolu>` çalıştırılabilir.
