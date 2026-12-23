@@ -19,10 +19,13 @@ lisansına tabidir.
 | Kotlin / kotlinx.coroutines | Apache-2.0 | https://github.com/JetBrains/kotlin |
 | JUnit, AndroidX Test, Espresso (test) | EPL-1.0 / Apache-2.0 | https://junit.org |
 | Imperial Script yazı tipi | SIL Open Font License 1.1 | `app/src/main/assets/licenses/IMPERIAL_SCRIPT_OFL.txt` — https://github.com/googlefonts/imperial-script |
+| One UI Design Kit v4.0 (Josh Skinner), arayüz stilleri Siftly için uyarlandı | CC BY 4.0 | https://www.figma.com/community/file/1456035621603784201/one-ui-design-kit |
 | Lexend yazı tipi | SIL Open Font License 1.1 | `app/src/main/assets/licenses/LEXEND_OFL.txt` — https://github.com/googlefonts/lexend |
 
 ## Notlar
 
+- ONNX Runtime, CLIP, OpenCLIP, Glide ve Apache-2.0 lisans metinleri `app/src/main/assets/licenses/` altındadır ve APK içinde dağıtılır. AndroidX, Material, Kotlin ve BlurView Apache-2.0 metnine tabidir.
+- Ana ekranın yedek arka planı (`bg_hero_mixed.png`) bu proje için üretilmiş özgün bir çizimdir; depoda fotoğraf bulunmaz.
 - `scenes.onnx` modeli TinyCLIP lisansı ve yukarıdaki bileşenlerin lisansları kapsamında dağıtılır.
 - Uygulama logosu ve metin varlıkları proje sahibine aittir.
 - `imperial_script_regular.ttf` ve `lexend_variable.ttf` yazı tipleri SIL OFL 1.1 kapsamında dağıtılır; lisans metinleri `app/src/main/assets/licenses/` altındadır.

@@ -30,8 +30,8 @@ android {
         applicationId oneUi ? "com.swipedelete.app.oneui" : "com.swipedelete.app"
         minSdk 26
         targetSdk 34
-        versionCode 11
-        versionName oneUi ? "1.10-one" : "1.10"
+        versionCode 12
+        versionName oneUi ? "1.10.1-one" : "1.10.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         if (project.hasProperty('phoneArm64')) {
             ndk { abiFilters 'arm64-v8a' }

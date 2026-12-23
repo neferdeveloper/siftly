@@ -12,12 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swipedelete.app.data.model.MediaItem
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class SceneScannerTest {
+    @Ignore("Depoda fotoğraf dağıtılmıyor; elle denemek için bir grup fotoğrafı ekleyin.")
     @Test fun detectsGroupSceneWithoutCaption() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val uri = Uri.parse("android.resource://${context.packageName}/${R.drawable.bg_hero_mixed}")
