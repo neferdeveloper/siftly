@@ -12,7 +12,7 @@ try {
     # Windows Unix domain sockets cannot use the abbreviated user temp path.
     $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$buildTemp"
     $gradleOptions = @('--console=plain')
-    $name = 'Siftly-1.9-release'
+    $name = 'Siftly-1.10-release'
     if ($OneUi) {
         $gradleOptions += '-PoneUi'
         $name = 'Siftly-One-UI-Prototip'

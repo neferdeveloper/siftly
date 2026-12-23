@@ -22,6 +22,15 @@ class TrashViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingBatch: List<TrashItem> = emptyList()
     private var busy = false
 
+    /** Hide rows whose file was removed, changed or replaced outside the app. */
+    fun refresh() {
+        viewModelScope.launch {
+            try { repo.reconcileTrash() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { _error.value = true }
+        }
+    }
+
     fun consumeError() { _error.value = false }
 
     fun restore(item: TrashItem, onDone: (() -> Unit)? = null) = restoreMultiple(listOf(item), onDone)
@@ -71,8 +80,11 @@ class TrashViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val confirmation = if (confirmed.isEmpty()) MediaRepository.DeleteResult.Success else repo.confirmDelete(confirmed)
                 val result = if (confirmation is MediaRepository.DeleteResult.Success) {
+                    val hadItems = deleteQueue.isNotEmpty()
                     deleteQueue = repo.remainingTrash(deleteQueue)
-                    repo.permanentlyDeleteMultiple(deleteQueue)
+                    // Nothing asked for could be matched to a file. Do not report it as deleted.
+                    if (hadItems && deleteQueue.isEmpty() && confirmed.isEmpty()) MediaRepository.DeleteResult.Error
+                    else repo.permanentlyDeleteMultiple(deleteQueue)
                 } else confirmation
                 when (result) {
                     MediaRepository.DeleteResult.Success -> {

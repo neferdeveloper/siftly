@@ -300,6 +300,11 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
         dialog.show()
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.refresh()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         soundManager?.release()

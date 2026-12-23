@@ -293,7 +293,7 @@ class SwipeFragment : Fragment(R.layout.fragment_swipe) {
 
         binding.tvAlbum.text = item.albumName.ifBlank { "Bilinmiyor" }
         binding.tvSize.text = item.fileSizeFormatted()
-        binding.tvType.text = if (item.isVideo) "Video" else "JPEG"
+        binding.tvType.text = if (item.isVideo) "Video" else item.mimeType.substringAfter('/').uppercase()
         binding.tvDate.text = item.dateAddedFormatted()
 
         // Edit button only for images

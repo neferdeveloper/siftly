@@ -1,5 +1,6 @@
 package com.swipedelete.app.data.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.swipedelete.app.utils.FileSizeFormatter
@@ -16,7 +17,12 @@ data class TrashItem(
     val width: Int,
     val height: Int,
     val duration: Long,
-    val trashedAt: Long = System.currentTimeMillis() // epoch millis
+    val trashedAt: Long = System.currentTimeMillis(), // epoch millis
+    /** Volume, path, name, size and modification time. Finds the file again if its MediaStore id changes. */
+    val fileKey: String? = null,
+    /** The original cannot be found right now. Hidden and never offered for deletion. */
+    @ColumnInfo(defaultValue = "0")
+    val missing: Boolean = false
 ) {
     val isVideo: Boolean get() = mimeType.startsWith("video/")
     val isImage: Boolean get() = mimeType.startsWith("image/")

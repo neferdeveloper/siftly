@@ -30,6 +30,8 @@ class MediaRepository(private val context: Context) {
     companion object {
         // Shared between feed, album and home repositories. Never wait for an animation to start a write.
         private val swipeWrites = Mutex()
+        // Matches the longest trash duration in settings.
+        private const val MISSING_KEEP_DAYS = 90
     }
 
     suspend fun recordSwipe(item: MediaItem, toTrash: Boolean) = withContext(NonCancellable) {
@@ -54,7 +56,7 @@ class MediaRepository(private val context: Context) {
         toDate: Long? = null,
         includeSkipped: Boolean = false
     ): List<MediaItem> = withContext(Dispatchers.IO) {
-        swipeWrites.withLock { }
+        reconcileTrash()
         // Clean expired skipped items first
         skippedDao.deleteExpired()
 
@@ -126,7 +128,7 @@ class MediaRepository(private val context: Context) {
 
     /** Counts and a random cover without allocating a MediaItem for every row. */
     suspend fun gallerySummary(): GallerySummary = withContext(Dispatchers.IO) {
-        swipeWrites.withLock { }
+        reconcileTrash()
         skippedDao.deleteExpired()
         val trash = trashDao.getAllIds().toHashSet()
         val skipped = SkipIndex(skippedDao.getAll())
@@ -180,6 +182,7 @@ class MediaRepository(private val context: Context) {
         if (video) columns += MediaStore.Video.Media.DURATION
         val generationIndex = columns.size
         if (Build.VERSION.SDK_INT >= 30) columns += MediaStore.MediaColumns.GENERATION_MODIFIED
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) columns += MediaStore.MediaColumns.VOLUME_NAME
         return queryMediaStore(collection, withPathColumns(*columns.toTypedArray()),
             selection, selectionArgs, "${MediaStore.MediaColumns.DATE_ADDED} DESC") { cursor ->
             val album = cursor.getString(6).orEmpty()
@@ -191,7 +194,8 @@ class MediaRepository(private val context: Context) {
                 dateModified = cursor.getLong(5), albumName = album,
                 width = cursor.getInt(7), height = cursor.getInt(8), dateTaken = cursor.getLong(9),
                 generation = if (Build.VERSION.SDK_INT >= 30) cursor.getLong(generationIndex) else 0L,
-                duration = if (video) cursor.getLong(10) else 0L, relativePath = readRelativePath(cursor, album)
+                duration = if (video) cursor.getLong(10) else 0L, relativePath = readRelativePath(cursor, album),
+                volumeName = readVolume(cursor)
             )
         }
     }
@@ -236,6 +240,15 @@ class MediaRepository(private val context: Context) {
         return albumName
     }
 
+    private fun readVolume(cursor: android.database.Cursor): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "" // DATA already holds the full path.
+        val index = cursor.getColumnIndex(MediaStore.MediaColumns.VOLUME_NAME)
+        return if (index >= 0) cursor.getString(index).orEmpty() else ""
+    }
+
+    // A copy on an SD card can share path, name, size and date. The volume keeps them apart.
+    private fun trashKey(volume: String, fileKey: String?): String? = fileKey?.let { "$volume|$it" }
+
     private fun <T> queryMediaStore(
         uri: Uri,
         projection: Array<String>,
@@ -277,6 +290,85 @@ class MediaRepository(private val context: Context) {
     // Trash operations
     // ─────────────────────────────────────────────
 
+    /**
+     * Checks every trash row against the file MediaStore has now. Rows that no longer match are
+     * hidden rather than deleted, because an SD card or a running media scan can bring them back.
+     * Also waits for a pending swipe to be saved.
+     */
+    suspend fun reconcileTrash() = withContext(Dispatchers.IO) {
+        swipeWrites.withLock {
+            val changes = mutableListOf<Pair<TrashItem, TrashItem>>()
+            for ((video, rows) in trashDao.getAllWithMissing().groupBy { it.isVideo }) {
+                // Null means MediaStore could not answer. That says nothing about the files.
+                val byId = storedFiles(video, rows.map { it.mediaId }) ?: continue
+                val lostKeys = rows.filterNot { TrashMatcher.sameFile(it, byId[it.mediaId]) }
+                    .mapNotNullTo(hashSetOf()) { it.fileKey }
+                val byKey = if (lostKeys.isEmpty()) emptyMap() else storedFiles(video, lostKeys) ?: continue
+                rows.forEach { row ->
+                    val resolved = TrashMatcher.resolve(row, byId, byKey)
+                    if (resolved != row) changes += row to resolved
+                }
+            }
+            if (changes.isNotEmpty()) trashDao.replaceChanged(changes)
+            trashDao.deleteMissingBefore(System.currentTimeMillis() - MISSING_KEEP_DAYS * 86_400_000L)
+        }
+    }
+
+    private suspend fun storedFiles(video: Boolean, ids: List<Long>): Map<Long, StoredFile>? {
+        val found = hashMapOf<Long, StoredFile>()
+        for (chunk in ids.chunked(500)) {
+            val complete = readStoredFiles(video, "${MediaStore.MediaColumns._ID} IN (${chunk.joinToString(",")})") {
+                found[it.id] = it
+            }
+            if (!complete) return null
+        }
+        return found
+    }
+
+    private suspend fun storedFiles(video: Boolean, keys: Set<String>): Map<String, StoredFile>? {
+        val found = hashMapOf<String, StoredFile>()
+        val complete = readStoredFiles(video, null) { file ->
+            if (file.key != null && file.key in keys) found[file.key] = file
+        }
+        return if (complete) found else null
+    }
+
+    private suspend fun readStoredFiles(video: Boolean, selection: String?, onFile: (StoredFile) -> Unit): Boolean {
+        if (!canRead(video)) return false
+        val collection = collection(video)
+        val columns = mutableListOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) columns += MediaStore.MediaColumns.VOLUME_NAME
+        return try {
+            val cursor = context.contentResolver.query(
+                collection, withPathColumns(*columns.toTypedArray()), selection, null, null) ?: return false
+            cursor.use {
+                while (it.moveToNext()) {
+                    currentCoroutineContext().ensureActive()
+                    val name = it.getString(1).orEmpty()
+                    val size = it.getLong(2)
+                    onFile(StoredFile(it.getLong(0), ContentUris.withAppendedId(collection, it.getLong(0)).toString(),
+                        name, size, trashKey(readVolume(it), fileKey(readRelativePath(it, ""), name, size, it.getLong(3)))))
+                }
+            }
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Last check before deletion. Anything that cannot be verified is left alone. */
+    private suspend fun verified(items: List<TrashItem>): List<TrashItem> =
+        items.groupBy { it.isVideo }.flatMap { (video, rows) ->
+            val files = storedFiles(video, rows.map { it.mediaId }).orEmpty()
+            // Delete the file that was checked, not a URI saved by an earlier install.
+            rows.mapNotNull { row ->
+                files[row.mediaId]?.takeIf { TrashMatcher.sameFile(row, it) }?.let { row.copy(uri = it.uri) }
+            }
+        }
+
     fun getTrashFlow(): Flow<List<TrashItem>> = trashDao.getAllFlow()
 
     fun getTrashCountFlow(): Flow<Int> = trashDao.getCount()
@@ -292,7 +384,8 @@ class MediaRepository(private val context: Context) {
             width = item.width,
             height = item.height,
             duration = item.duration,
-            trashedAt = System.currentTimeMillis()
+            trashedAt = System.currentTimeMillis(),
+            fileKey = trashKey(item.volumeName, item.key())
         )
         trashDao.insert(trashItem)
         true
@@ -314,8 +407,10 @@ class MediaRepository(private val context: Context) {
     suspend fun permanentlyDelete(trashItem: TrashItem): DeleteResult = permanentlyDeleteMultiple(listOf(trashItem))
 
     /** Keep records until MediaStore confirms deletion; process large batches in chunks. */
-    suspend fun permanentlyDeleteMultiple(items: List<TrashItem>): DeleteResult = withContext(Dispatchers.IO) {
-        if (items.isEmpty()) return@withContext DeleteResult.Success
+    suspend fun permanentlyDeleteMultiple(requested: List<TrashItem>): DeleteResult = withContext(Dispatchers.IO) {
+        if (requested.isEmpty()) return@withContext DeleteResult.Success
+        val items = verified(requested)
+        if (items.isEmpty()) return@withContext DeleteResult.Error
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val batch = items.take(500)
             return@withContext try {
@@ -353,11 +448,13 @@ class MediaRepository(private val context: Context) {
     }
 
     suspend fun remainingTrash(items: List<TrashItem>): List<TrashItem> = withContext(Dispatchers.IO) {
+        reconcileTrash()
         val remainingIds = trashDao.getAllIds().toSet()
         items.filter { it.mediaId in remainingIds }
     }
 
     suspend fun emptyTrash(): DeleteResult = withContext(Dispatchers.IO) {
+        reconcileTrash()
         val all = trashDao.getAll()
         permanentlyDeleteMultiple(all)
     }
@@ -486,7 +583,7 @@ class MediaRepository(private val context: Context) {
     }
 
     suspend fun loadMediaForAlbum(albumName: String): List<MediaItem> = withContext(Dispatchers.IO) {
-        swipeWrites.withLock { }
+        reconcileTrash()
         skippedDao.deleteExpired()
         val excluded = trashDao.getAllIds().toSet()
         val skipped = SkipIndex(skippedDao.getAll())
@@ -499,6 +596,7 @@ class MediaRepository(private val context: Context) {
 
     suspend fun loadFavorites(): List<MediaItem> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext emptyList()
+        reconcileTrash()
         val excluded = trashDao.getAllIds().toSet()
         val selection = "${MediaStore.MediaColumns.IS_FAVORITE} = 1"
         (queryMedia(false, selection) + queryMedia(true, selection))
@@ -507,6 +605,7 @@ class MediaRepository(private val context: Context) {
 
     /** Expiry needs foreground system approval; never silently remove trash records. */
     suspend fun expiredTrash(): List<TrashItem> = withContext(Dispatchers.IO) {
+        reconcileTrash()
         val cutoff = System.currentTimeMillis() - prefs.trashDurationDays * 86_400_000L
         trashDao.getExpiredItems(cutoff)
     }

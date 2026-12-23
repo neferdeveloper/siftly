@@ -28,6 +28,7 @@ import com.swipedelete.app.data.model.TrashItem
 import com.swipedelete.app.data.repository.MediaRepository
 import com.swipedelete.app.ui.trash.TrashViewModel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
@@ -63,7 +64,14 @@ class MediaRepositoryTest {
     private fun trash(uri: Uri, old: Boolean = false): TrashItem {
         val id = if (uri.authority == MediaStore.AUTHORITY) android.content.ContentUris.parseId(uri) else -System.nanoTime()
         testIds += id
-        return TrashItem(id, uri.toString(), "Siftly test", "image/jpeg", 1, "SiftlyTests", 16, 16, 0,
+        var name = "Siftly test"
+        var size = 1L
+        if (uri.authority == MediaStore.AUTHORITY) {
+            resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE), null, null, null)!!.use {
+                check(it.moveToFirst()); name = it.getString(0); size = it.getLong(1)
+            }
+        }
+        return TrashItem(id, uri.toString(), name, "image/jpeg", size, "SiftlyTests", 16, 16, 0,
             if (old) System.currentTimeMillis() - 100L * 86_400_000 else System.currentTimeMillis())
     }
 
@@ -90,10 +98,66 @@ class MediaRepositoryTest {
     }
 
     @Test fun expiredTrashRemainsUntilApproval() = runBlocking {
-        val item = trash(Uri.parse("content://invalid.siftly.test/images/2"), old = true)
+        val item = trash(image(), old = true)
         db.trashDao().insert(item)
         assertTrue(repo.expiredTrash().any { it.mediaId == item.mediaId })
         assertNotNull(db.trashDao().getById(item.mediaId))
+    }
+
+    @Test fun reusedIdNeverTargetsAnotherPhoto() = runBlocking {
+        val uri = image()
+        val row = trash(uri, old = true).copy(displayName = "photo_from_old_phone.jpg", size = 123_456)
+        db.trashDao().insert(row)
+        // The direct delete path must refuse even before the trash was refreshed.
+        assertEquals(MediaRepository.DeleteResult.Error, repo.permanentlyDelete(row))
+        assertFalse(repo.expiredTrash().any { it.mediaId == row.mediaId })
+        assertFalse(repo.getTrashFlow().first().any { it.mediaId == row.mediaId })
+        assertTrue("Unrelated photo is back in the feed", repo.loadMedia().any { it.id == row.mediaId })
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns._ID), null, null, null)!!.use { assertTrue(it.moveToFirst()) }
+    }
+
+    @Test fun fileRemovedElsewhereLeavesCountsAndTrash() = runBlocking {
+        val uri = image()
+        val row = trash(uri)
+        db.trashDao().insert(row)
+        repo.reconcileTrash()
+        val before = repo.getTrashCountFlow().first()
+        assertTrue(repo.getTrashFlow().first().any { it.mediaId == row.mediaId })
+        resolver.delete(uri, null, null)
+        created -= uri
+        repo.reconcileTrash()
+        assertEquals(before - 1, repo.getTrashCountFlow().first())
+        assertFalse(repo.getTrashFlow().first().any { it.mediaId == row.mediaId })
+        assertTrue(requireNotNull(db.trashDao().getById(row.mediaId)).missing)
+    }
+
+    @Test fun trashFollowsFileToItsNewId() = runBlocking {
+        val uri = image()
+        val id = android.content.ContentUris.parseId(uri)
+        testIds += id
+        repo.recordSwipe(repo.loadMedia().first { it.id == id }, true)
+        val saved = requireNotNull(db.trashDao().getById(id))
+        assertNotNull(saved.fileKey)
+        val oldId = 9_000_000_000L + id
+        testIds += oldId
+        db.trashDao().deleteById(id)
+        db.trashDao().insert(saved.copy(mediaId = oldId, uri = "content://media/external/images/media/$oldId", missing = true))
+        repo.reconcileTrash()
+        assertNull(db.trashDao().getById(oldId))
+        val moved = requireNotNull(db.trashDao().getById(id))
+        assertEquals(id, android.content.ContentUris.parseId(Uri.parse(moved.uri)))
+        assertFalse(moved.missing)
+        assertEquals(saved.trashedAt, moved.trashedAt)
+        assertFalse(repo.loadMedia().any { it.id == id })
+    }
+
+    @Test fun olderTrashRowGetsAKey() = runBlocking {
+        val row = trash(image())
+        db.trashDao().insert(row)
+        repo.reconcileTrash()
+        val saved = requireNotNull(db.trashDao().getById(row.mediaId))
+        assertNotNull(saved.fileKey)
+        assertFalse(saved.missing)
     }
 
     @Test fun cancellingSystemRequestPreservesFileAndRecord() {
