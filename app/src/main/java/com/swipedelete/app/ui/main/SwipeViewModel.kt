@@ -47,7 +47,8 @@ class SwipeViewModel(application: Application) : AndroidViewModel(application) {
         private set
     private var loadGeneration = 0
     private var loadJob: kotlinx.coroutines.Job? = null
-    private var mutationInProgress = false
+    var mutationInProgress = false
+        private set
     private val _error = MutableLiveData<Boolean>()
     val error: LiveData<Boolean> = _error
     fun consumeError() { _error.value = false }
@@ -106,14 +107,16 @@ class SwipeViewModel(application: Application) : AndroidViewModel(application) {
     fun swipeLeft(item: MediaItem) = performSwipe(item, true)
     fun swipeRight(item: MediaItem) = performSwipe(item, false)
 
-    private fun performSwipe(item: MediaItem, toTrash: Boolean) {
-        if (mutationInProgress || _isLoading.value == true || currentItem()?.uri != item.uri) return
+    private fun performSwipe(item: MediaItem, toTrash: Boolean): Boolean {
+        if (mutationInProgress || _isLoading.value == true || currentItem()?.uri != item.uri) return false
         mutationInProgress = true
         val index = _currentIndex.value ?: 0
         val generation = loadGeneration
         viewModelScope.launch {
             try {
-                if (toTrash) repo.moveToTrash(item) else repo.skipItem(item)
+                val started = android.os.SystemClock.uptimeMillis()
+                repo.recordSwipe(item, toTrash)
+                kotlinx.coroutines.delay((280 - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
                 if (generation != loadGeneration) return@launch
                 undoStack.addLast(SwipeAction(item, index, toTrash))
                 if (undoStack.size > 100) undoStack.removeFirst()
@@ -126,6 +129,7 @@ class SwipeViewModel(application: Application) : AndroidViewModel(application) {
                 _currentIndex.value = index
             } finally { mutationInProgress = false }
         }
+        return true
     }
 
     /**

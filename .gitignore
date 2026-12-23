@@ -8,8 +8,14 @@ signing.properties
 *.keystore
 *.log
 app/release/
+.gradle-siftly/
 captures/
 .externalNativeBuild/
 .cxx/
 .DS_Store
 Thumbs.db
+*.apk
+verification/
+graphify-out/
+AGENTS.md
+RELEASE_NOTES.md

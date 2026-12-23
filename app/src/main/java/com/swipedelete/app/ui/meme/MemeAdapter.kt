@@ -44,7 +44,6 @@ internal class MemeAdapter(
         val context = root.context
         val fav = item.id in favorites
         btnMemeFavorite.setImageResource(if (fav) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
-        btnMemeFavorite.setColorFilter(if (fav) 0xFFFFD700.toInt() else android.graphics.Color.WHITE)
         btnMemeFavorite.contentDescription = context.getString(
             if (fav) R.string.meme_favorite_remove else R.string.meme_favorite_add
         )

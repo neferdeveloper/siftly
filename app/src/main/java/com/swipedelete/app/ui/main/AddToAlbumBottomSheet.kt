@@ -112,34 +112,18 @@ class AddToAlbumBottomSheet : BottomSheetDialogFragment() {
 
         binding.etAlbumSearch.doAfterTextChanged { applyFilter(it?.toString().orEmpty()) }
 
-        setupModeTabs()
 
-        binding.btnNewFolder.setOnClickListener { v ->
-            v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(80).withEndAction {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(150)
-                    .setInterpolator(OvershootInterpolator(2f)).start()
-            }.start()
-            showNewFolderDialog()
-        }
+        binding.btnNewFolder.setOnClickListener { showNewFolderDialog() }
 
         loadAlbums()
-    }
-
-    private fun setupModeTabs() {
-        fun setActive(active: TextView, inactive: TextView) {
-            active.setBackgroundResource(R.drawable.bg_chip_active)
-            active.setTextColor(requireContext().getColor(R.color.on_primary))
-            inactive.setBackgroundResource(android.R.color.transparent)
-            inactive.setTextColor(requireContext().getColor(R.color.on_surface_variant))
-        }
-        binding.tabCopy.setOnClickListener { isCopyMode = true; setActive(binding.tabCopy, binding.tabMove) }
-        binding.tabMove.setOnClickListener { isCopyMode = false; setActive(binding.tabMove, binding.tabCopy) }
     }
 
     private fun applyFilter(query: String) {
         val q = query.trim().lowercase()
         visible.clear()
         visible.addAll(if (q.isEmpty()) albums else albums.filter { it.name.lowercase().contains(q) })
+        binding.emptyAlbums.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
+        binding.rvAlbums.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE
         if (::adapter.isInitialized) adapter.notifyDataSetChanged()
     }
 
@@ -280,7 +264,10 @@ class AddToAlbumBottomSheet : BottomSheetDialogFragment() {
     private fun showSuccess(@Suppress("UNUSED_PARAMETER") msg: String) {
         pendingMoveDestUri = null
         transferring = false
-        if (isAdded) dismiss()
+        if (isAdded) {
+            Toast.makeText(requireContext(), R.string.album_copied, Toast.LENGTH_SHORT).show()
+            dismiss()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -291,15 +278,22 @@ class AddToAlbumBottomSheet : BottomSheetDialogFragment() {
 
     private fun showNewFolderDialog() {
         val editText = EditText(requireContext()).apply {
-            hint = "Klasör adı"
+            setHint(R.string.folder_hint)
+            setSingleLine(true)
+            setBackgroundResource(R.drawable.bg_tag_field)
             setTextColor(requireContext().getColor(android.R.color.white))
-            setHintTextColor(0x66FFFFFF)
-            setPadding(48, 32, 48, 32)
+            setHintTextColor(requireContext().getColor(R.color.text_secondary))
+            val gap = (16 * resources.displayMetrics.density).toInt()
+            setPadding(gap, gap, gap, gap)
         }
         AlertDialog.Builder(requireContext())
-            .setTitle("Yeni Klasör")
-            .setView(editText)
-            .setPositiveButton("Oluştur") { _, _ ->
+            .setTitle(R.string.album_new_folder)
+            .setView(android.widget.FrameLayout(requireContext()).apply {
+                val gap = (20 * resources.displayMetrics.density).toInt()
+                setPadding(gap, gap, gap, 0)
+                addView(editText)
+            })
+            .setPositiveButton(R.string.copy_to_folder) { _, _ ->
                 val name = editText.text.toString().trim()
                 if (name.isBlank()) return@setPositiveButton
                 createFolderAndTransfer(name)

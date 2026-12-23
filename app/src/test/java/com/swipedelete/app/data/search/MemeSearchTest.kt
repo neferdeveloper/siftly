@@ -47,4 +47,16 @@ class MemeSearchTest {
         assertNotNull(filter.match(SearchText("img", normalize("😂")), false))
         assertNull(filter.match(SearchText("img", ""), false))
     }
+
+    @Test fun misspellingsRankBelowLiteralMatches() {
+        val q = MemeQuery("ismaill kartla videosunda", emptySet())
+        val hit = requireNotNull(q.match(SearchText("", "ismail kartal"), true))
+        assertFalse(hit.partial)
+        assertTrue(hit.score < requireNotNull(q.match(SearchText("", "ismaill kartla"), true)).score)
+        assertNull(q.match(SearchText("", "ismail kartal"), false))
+    }
+    @Test fun shortWordsAndSceneHints() {
+        assertNull(MemeQuery("at", emptySet()).match(SearchText("katalog", ""),false))
+        assertNotNull(MemeQuery("gülüyor",emptySet()).match(SearchText("","",scene="kahkaha"),true))
+    }
 }

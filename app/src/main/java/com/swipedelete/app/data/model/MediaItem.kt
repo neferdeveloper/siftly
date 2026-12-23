@@ -15,7 +15,8 @@ data class MediaItem(
     val height: Int,
     val duration: Long = 0,  // milliseconds, 0 for images
     val relativePath: String = "",
-    val dateTaken: Long = 0
+    val dateTaken: Long = 0,
+    val generation: Long = 0
 ) {
     val isVideo: Boolean get() = mimeType.startsWith("video/")
     val isImage: Boolean get() = mimeType.startsWith("image/")

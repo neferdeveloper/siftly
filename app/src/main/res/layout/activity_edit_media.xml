@@ -1,196 +1,151 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/black"
+    android:orientation="vertical">
 
-    <!-- ===== FULL SCREEN IMAGE (base for both crop preview and draw) ===== -->
-    <ImageView
-        android:id="@+id/iv_crop_preview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitCenter"
-        android:visibility="gone"
-        android:contentDescription="Önizleme" />
-
-    <com.swipedelete.app.ui.edit.OneUiCropView
-        android:id="@+id/crop_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- Draw mode: canvas overlay on top of image -->
-    <com.swipedelete.app.ui.edit.DrawingCanvasView
-        android:id="@+id/drawing_canvas"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@android:color/transparent"
-        android:visibility="gone" />
-
-    <!-- Hidden draw base (same URI reference, for bitmap size calculation) -->
-    <ImageView
-        android:id="@+id/iv_draw_base"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="invisible"
-        android:contentDescription="Draw base" />
-
-    <!-- ===== TOP GLASS TOOLBAR (floating, full-width) ===== -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/toolbar_edit"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="48dp"
-        android:paddingBottom="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp">
 
-        <!-- Close -->
         <com.swipedelete.app.ui.widget.CircleImageButton
             android:id="@+id/btn_close_edit"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:background="@drawable/bg_icon_circle"
             android:src="@drawable/ic_close"
-            android:background="@drawable/bg_glass_pill"
-            android:padding="10dp"
-            android:contentDescription="Kapat"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            android:contentDescription="@string/editor_close" />
 
-        <!-- Title -->
         <TextView
-            android:id="@+id/tv_edit_title"
+            style="@style/Widget.Siftly.Title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:textSize="20sp"
+            android:text="@string/editor_heading" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save_bar"
+            style="@style/Widget.Siftly.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:text="Düzenle"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:minHeight="48dp"
+            android:text="@string/editor_save"
+            android:paddingHorizontal="18dp"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_check"
+            app:iconSize="18dp"
+            app:iconTint="@color/action_ink" />
+    </LinearLayout>
 
-        <!-- Save chip -->
-        <TextView
-            android:id="@+id/btn_save_edit"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_save_chip"
-            android:gravity="center"
-            android:paddingHorizontal="14dp"
-            android:text="Kaydet"
-            android:textColor="@color/primary"
-            android:textSize="12sp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- ===== MODE SWITCHER — Figma: Kırp | Çiz, 48dp cam hap ===== -->
-    <LinearLayout android:orientation="horizontal"
-        android:id="@+id/mode_tabs"
-        android:layout_width="0dp"
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/iv_crop_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="12dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:contentDescription="@null" />
+
+        <com.swipedelete.app.ui.edit.OneUiCropView
+            android:id="@+id/crop_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/edit_crop_hint" />
+
+        <com.swipedelete.app.ui.edit.DrawingCanvasView
+            android:id="@+id/drawing_canvas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="12dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/draw_colors"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="8dp"
+        android:paddingHorizontal="6dp"
+        android:background="@drawable/bg_surface_card"
+        android:orientation="horizontal"
         android:visibility="gone">
 
-        <TextView
-            android:id="@+id/tab_crop"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:text="@string/edit_crop" />
+        <ImageView
+            android:id="@+id/color_red"
+            style="@style/EditorSwatch"
+            android:contentDescription="@string/editor_red" />
 
-        <TextView
-            android:id="@+id/tab_draw"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:text="@string/edit_draw" />
+        <ImageView
+            android:id="@+id/color_white"
+            style="@style/EditorSwatch"
+            android:contentDescription="@string/editor_white" />
 
+        <ImageView
+            android:id="@+id/color_black"
+            style="@style/EditorSwatch"
+            android:contentDescription="@string/editor_black" />
+
+        <ImageView
+            android:id="@+id/color_yellow"
+            style="@style/EditorSwatch"
+            android:contentDescription="@string/editor_yellow" />
+
+        <ImageView
+            android:id="@+id/color_blue"
+            style="@style/EditorSwatch"
+            android:contentDescription="@string/editor_blue" />
     </LinearLayout>
 
-    <!-- ===== CROP HINT — Figma has none; kept only so existing binding compiles ===== -->
-    <LinearLayout android:orientation="horizontal"
-        android:id="@+id/crop_hint"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone" />
-
-    <!-- ===== BOTTOM TOOLBAR — Figma: Kırp · Çiz · Geri al · Döndür + kaydet ===== -->
     <LinearLayout
-        android:id="@+id/bottom_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="24dp"
-        android:elevation="16dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="18dp">
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="14dp"
+        android:gravity="center"
+        android:background="@drawable/bg_surface_card"
+        android:orientation="horizontal"
+        android:padding="6dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <include
+            android:id="@+id/tool_crop"
+            layout="@layout/include_edit_tool"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:layout_weight="1" />
 
-            <include android:id="@+id/tool_crop" layout="@layout/include_edit_tool" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-            <include android:id="@+id/tool_draw" layout="@layout/include_edit_tool" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-            <include android:id="@+id/tool_undo" layout="@layout/include_edit_tool" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-            <include android:id="@+id/tool_rotate" layout="@layout/include_edit_tool" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-        </LinearLayout>
+        <include
+            android:id="@+id/tool_draw"
+            layout="@layout/include_edit_tool"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
 
-        <LinearLayout
-            android:id="@+id/draw_colors"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="gone">
+        <include
+            android:id="@+id/tool_undo"
+            layout="@layout/include_edit_tool"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
 
-            <View android:id="@+id/color_red" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginHorizontal="5dp" android:background="@drawable/bg_glass_color_swatch" android:backgroundTint="#FF4444" android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/color_white" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginHorizontal="5dp" android:background="@drawable/bg_glass_color_swatch" android:backgroundTint="#FFFFFF" android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/color_black" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginHorizontal="5dp" android:background="@drawable/bg_glass_color_swatch" android:backgroundTint="#333333" android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/color_yellow" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginHorizontal="5dp" android:background="@drawable/bg_glass_color_swatch" android:backgroundTint="#FFCC00" android:clickable="true" android:focusable="true" />
-            <View android:id="@+id/color_blue" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginHorizontal="5dp" android:background="@drawable/bg_glass_color_swatch" android:backgroundTint="#4488FF" android:clickable="true" android:focusable="true" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btn_save_bar"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_btn_primary"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_check"
-                app:tint="@color/black" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/edit_save_changes"
-                android:textColor="@color/black"
-                android:textSize="15sp" />
-        </LinearLayout>
-
-        <View android:id="@+id/btn_undo_draw" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-        <View android:id="@+id/btn_clear_draw" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <include
+            android:id="@+id/tool_rotate"
+            layout="@layout/include_edit_tool"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
     </LinearLayout>
-    <!-- Stub views kept for view binding compat (EditMediaActivity references container_crop / container_draw) -->
-    <View android:id="@+id/container_crop" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-    <View android:id="@+id/container_draw" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-
-</FrameLayout>
+</LinearLayout>

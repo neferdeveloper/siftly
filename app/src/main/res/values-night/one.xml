@@ -1,0 +1,77 @@
+<resources>
+    <!-- Adapted from Josh Skinner's One UI Design Kit v4, Styles and App Components.
+         https://www.figma.com/community/file/1456035621603784201/one-ui-design-kit
+         https://creativecommons.org/licenses/by/4.0/ -->
+    <string name="home_mixed_title">Karışık kaydır</string>
+    <string name="settings_subtitle">Kaydırma ve saklama tercihleri</string>
+    <string name="trash_title">Çöp kutusu</string>
+    <style name="Widget.Siftly.SettingsSubtitle" parent=""><item name="android:gravity">center</item></style>
+    <style name="Widget.Siftly.SettingsTitle" parent="OneHeader" />
+    <color name="background">#000000</color>
+    <color name="background_dark">#000000</color>
+    <color name="background_card">#17171A</color>
+    <color name="surface">#17171A</color>
+    <color name="surface_dark">#17171A</color>
+    <color name="surface_container">#17171A</color>
+    <color name="surface_container_high">#2E2E30</color>
+    <color name="surface_elevated">#2E2E30</color>
+    <color name="surface_bright">#2E2E30</color>
+    <color name="sheet_surface">#1C1C20</color>
+    <color name="sheet_row">#2E2E30</color>
+    <color name="field_surface">#101012</color>
+    <color name="primary">#387AFF</color>
+    <color name="primary_dim">#699BFF</color>
+    <color name="primary_container">#235BC6</color>
+    <color name="nav_active_fill">#387AFF</color>
+    <color name="accent_green">#387AFF</color>
+    <color name="accent_green_dark">#245CCC</color>
+    <color name="accent_green_light">#9CBDFF</color>
+    <color name="accent_green_glow">#33387AFF</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="action_ink">#FFFFFF</color>
+    <color name="editor_selected">#2E2E30</color>
+    <color name="editor_ink">#8EB5FF</color>
+    <color name="accent_text">#8EB5FF</color>
+    <color name="photo_icon">#79ABFF</color>
+    <color name="nav_ink">#FFFFFF</color>
+    <color name="active_soft">#203052</color>
+    <color name="secondary">#FF938C</color>
+    <color name="accent_red">#FF938C</color>
+    <color name="accent_red_light">#FF938C</color>
+    <color name="text_secondary">#B9B9C1</color>
+    <color name="on_surface_variant">#B9B9C1</color>
+    <color name="text_hint">#ABABB3</color>
+    <color name="search_hint">#BAC9EA</color>
+    <color name="rim">#00FFFFFF</color>
+    <color name="glass_overlay">#9917171A</color>
+    <color name="nav_bg">#9917171A</color>
+    <color name="tool_surface">#D92E2E30</color>
+    <color name="overlay_keep">#55387AFF</color>
+    <color name="ic_launcher_background">#387AFF</color>
+    <dimen name="radius_card">22dp</dimen>
+    <dimen name="radius_control">21dp</dimen>
+    <dimen name="radius_sheet">32dp</dimen>
+    <dimen name="sheet_inset">8dp</dimen>
+    <dimen name="sheet_padding">20dp</dimen>
+    <dimen name="nav_size">68dp</dimen>
+    <dimen name="nav_margin">14dp</dimen>
+    <dimen name="nav_bottom">16dp</dimen>
+    <dimen name="nav_padding">5dp</dimen>
+    <dimen name="nav_icon">22dp</dimen>
+    <dimen name="settings_header">112dp</dimen>
+    <style name="Widget.Siftly.Back" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:contentDescription">@string/album_back</item>
+        <item name="android:src">@drawable/ic_chevron_left</item>
+    </style>
+    <style name="Widget.Siftly.Title" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.025</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+</resources>

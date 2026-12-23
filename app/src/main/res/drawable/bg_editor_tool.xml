@@ -1,0 +1,11 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape>
+            <corners android:radius="22dp" />
+            <solid android:color="@color/editor_selected" />
+        </shape>
+    </item>
+    <item android:state_pressed="true" android:drawable="@drawable/bg_sheet_row" />
+    <item android:state_focused="true" android:drawable="@drawable/bg_sheet_row" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

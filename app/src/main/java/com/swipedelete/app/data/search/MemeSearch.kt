@@ -5,12 +5,12 @@ import java.text.Normalizer
 private val marks = Regex("\\p{M}+")
 private val punctuation = Regex("[^\\p{L}\\p{N}\\p{So}]+")
 private val joinedNames = Regex("\\b(iron|spider|bat|super)\\s+man\\b")
-private val videoWords = setOf("video", "videolar", "videosu", "videosunu", "klip", "klibi")
-private val photoWords = setOf("foto", "fotograf", "fotograflar", "fotografi", "resim", "gorsel")
+private val videoWords = setOf("video", "videolar", "videosu", "videosunu", "klip", "klibi", "videoda", "videoyu", "videosunda", "videonun")
+private val photoWords = setOf("foto", "fotograf", "fotograflar", "fotografi", "fotografta", "fotografini", "resim", "gorsel")
 private val fillers = setOf(
     "ve", "ile", "ya", "bir", "gibi", "o", "su", "bu", "hani", "olan", "vardi",
     "in", "un", "nin", "nun", "ki", "da", "de", "eklenmis", "takilmis", "yerlestirilmis",
-    "yerine", "kafasi", "kafasini", "yuzu", "yuzunu", "konulmus", "koymuslar",
+    "hatirliyorum", "oldugu", "tane", "su", "sey", "sahnesi", "koyulmus", "yerine", "kafasi", "kafasini", "yuzu", "yuzunu", "konulmus", "koymuslar",
     "koyulmus", "montaj", "editi", "ariyorum", "bulamiyorum", "ama", "bul", "meme", "mizah"
 )
 
@@ -35,6 +35,47 @@ internal data class SearchText(
 internal enum class Source { TAG, FILE, CAPTION, SCENE, NONE }
 internal data class Match(val score: Int, val source: Source, val partial: Boolean = false)
 
+private val related = mapOf(
+    "guluyor" to "kahkaha", "gulen" to "kahkaha", "gulme" to "kahkaha",
+    "agliyor" to "aglamak", "aglayan" to "aglamak", "kizgin" to "ofkeli",
+    "bagiran" to "sinirli", "sasirmis" to "saskin", "tribunde" to "tribun",
+    "stad" to "stadyum", "futbolcu" to "futbol", "gol" to "futbol",
+    "zirhli" to "zirh", "otomobil" to "araba", "kediyle" to "kedi"
+)
+
+private fun String.termHit(word: String): Boolean {
+    if (word.length >= 4) return contains(word)
+    var start = indexOf(word)
+    while (start >= 0) {
+        val end = start + word.length
+        if ((start == 0 || this[start-1] == ' ') && (end == length || this[end] == ' ')) return true
+        start = indexOf(word, start + 1)
+    }
+    return false
+}
+
+// One insertion, omission, replacement or transposition, without building a word list.
+private fun String.nearWord(term: String): Boolean {
+    if (term.length !in 5..28) return false
+    var start = 0
+    while (start < length) {
+        val end = indexOf(' ', start).let { if (it < 0) length else it }
+        val n = end - start
+        if (n >= 4 && kotlin.math.abs(n - term.length) <= 1) {
+            var i = 0
+            while (i < minOf(n, term.length) && this[start+i] == term[i]) i++
+            if (i == minOf(n,term.length)) return true
+            val a = i + if (n >= term.length) 1 else 0
+            val b = i + if (n <= term.length) 1 else 0
+            if (regionMatches(start+a,term,b,n-a)) return true
+            if (n == term.length && i+1 < n && this[start+i] == term[i+1] &&
+                this[start+i+1] == term[i] && regionMatches(start+i+2,term,i+2,n-i-2)) return true
+        }
+        start = end+1
+    }
+    return false
+}
+
 internal class MemeQuery(raw: String, tags: Set<String>) {
     private val words = normalize(raw).split(' ').filter { it.isNotEmpty() }
     private val video = words.any { it in videoWords }
@@ -53,24 +94,35 @@ internal class MemeQuery(raw: String, tags: Set<String>) {
         var weight = 0
         var source = Source.NONE
         for (term in terms) {
+            val synonym = related[term]
+            var approximate = false
             val found = when {
-                term in text.tags -> Source.TAG
-                term in text.name -> Source.FILE
-                term in text.caption -> Source.CAPTION
-                term in text.scene -> Source.SCENE
-                else -> continue
+                text.tags.termHit(term) -> Source.TAG
+                text.name.termHit(term) -> Source.FILE
+                text.caption.termHit(term) -> Source.CAPTION
+                text.scene.termHit(term) -> Source.SCENE
+                else -> {
+                    approximate = true
+                    when {
+                        text.tags.nearWord(term) -> Source.TAG
+                        text.name.nearWord(term) -> Source.FILE
+                        text.caption.nearWord(term) -> Source.CAPTION
+                        synonym != null && text.scene.termHit(synonym) -> Source.SCENE
+                        else -> continue
+                    }
+                }
             }
             hits++
             // A missing name should still leave the scene as a possible lead.
-            weight += when (found) {
+            weight += if (approximate) 1 else 4 + when (found) {
                 Source.TAG -> 4
                 Source.FILE -> 3
                 Source.CAPTION -> 2
                 else -> 1
             }
-            if (source == Source.NONE || found.ordinal > source.ordinal) source = found
+            if (source == Source.NONE || found.ordinal < source.ordinal) source = found
         }
         if (hits == 0) return null
-        return Match(hits * 100 + weight, source, hits < terms.size)
+        return Match(hits * 200 + weight, source, hits < terms.size)
     }
 }

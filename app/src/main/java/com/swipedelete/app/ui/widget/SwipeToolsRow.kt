@@ -14,7 +14,7 @@ class SwipeToolsRow(context: Context, attrs: AttributeSet) : LinearLayout(contex
     private var lastSlot = -1
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val slot = minOf(dp(50), MeasureSpec.getSize(widthMeasureSpec) / childCount.coerceAtLeast(1))
+        val slot = minOf(dp(50), MeasureSpec.getSize(widthMeasureSpec) / children.count { it.visibility != GONE }.coerceAtLeast(1))
         if (slot != lastSlot) {
             lastSlot = slot
             val rim = (slot - dp(5)).coerceAtLeast(0)

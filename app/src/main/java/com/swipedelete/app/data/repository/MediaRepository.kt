@@ -20,9 +20,24 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class MediaRepository(private val context: Context) {
+
+    companion object {
+        // Shared between feed, album and home repositories. Never wait for an animation to start a write.
+        private val swipeWrites = Mutex()
+    }
+
+    suspend fun recordSwipe(item: MediaItem, toTrash: Boolean) = withContext(NonCancellable) {
+        swipeWrites.withLock {
+            if (toTrash) moveToTrash(item) else skipItem(item)
+            Unit
+        }
+    }
 
     private val db = AppDatabase.getInstance(context)
     private val trashDao = db.trashDao()
@@ -39,12 +54,12 @@ class MediaRepository(private val context: Context) {
         toDate: Long? = null,
         includeSkipped: Boolean = false
     ): List<MediaItem> = withContext(Dispatchers.IO) {
+        swipeWrites.withLock { }
         // Clean expired skipped items first
         skippedDao.deleteExpired()
 
         val trashedIds = trashDao.getAllIds().toSet()
-        val skippedIds = if (includeSkipped) emptySet() else skippedDao.getAllIds().toSet()
-        val excludedIds = trashedIds + skippedIds
+        val skipped = SkipIndex(if (includeSkipped) emptyList() else skippedDao.getAll())
 
         val items = mutableListOf<MediaItem>()
 
@@ -58,11 +73,9 @@ class MediaRepository(private val context: Context) {
             MediaFilter.VIDEOS -> items += queryVideos(fromDate, toDate)
         }
 
-        items
-            .asSequence()
-            .filter { it.id !in excludedIds }
-            .filter { inDateRange(it, fromDate, toDate) }
-            .toList()
+        val visible = items.filter { it.id !in trashedIds && !skipped.contains(it) && inDateRange(it, fromDate, toDate) }
+        skipped.saveLegacyKeys()
+        visible
     }
 
     /**
@@ -82,15 +95,46 @@ class MediaRepository(private val context: Context) {
         else -> raw
     }
 
+    // A MediaStore rebuild can assign a new id. Avoid treating same-named files in
+    // different folders as a match. Only enrich legacy rows whose original ID is visible.
+    private fun fileKey(path: String, name: String, size: Long, modified: Long): String? =
+        if (path.isBlank() || name.isBlank() || size <= 0 || modified <= 0) null
+        else "$modified:$size:${path.trimEnd('/')}/$name"
+
+    private fun MediaItem.key() = fileKey(relativePath, displayName, size, dateModified)
+
+    private inner class SkipIndex(rows: List<SkippedItem>) {
+        private val ids = rows.associateBy { it.mediaId }
+        private val keys = rows.mapNotNullTo(hashSetOf()) { it.fileKey }
+        private val legacy = mutableMapOf<Long, String>()
+        val empty get() = ids.isEmpty()
+        fun contains(item: MediaItem) = !empty && contains(item.id, item.key())
+        fun contains(id: Long, key: String?): Boolean {
+            val old = ids[id]
+            if (old != null) {
+                if (old.fileKey == null && key != null) legacy[id] = key
+                return true
+            }
+            return key != null && key in keys
+        }
+        suspend fun saveLegacyKeys() {
+            if (legacy.isNotEmpty()) skippedDao.attachKeys(legacy)
+        }
+    }
+
     data class GallerySummary(val photos: Int, val videos: Int, val favorites: Int, val cover: Uri?)
 
     /** Counts and a random cover without allocating a MediaItem for every row. */
     suspend fun gallerySummary(): GallerySummary = withContext(Dispatchers.IO) {
+        swipeWrites.withLock { }
         skippedDao.deleteExpired()
         val trash = trashDao.getAllIds().toHashSet()
-        val skipped = skippedDao.getAllIds().toHashSet()
+        val skipped = SkipIndex(skippedDao.getAll())
         val columns = mutableListOf(MediaStore.MediaColumns._ID)
         if (Build.VERSION.SDK_INT >= 30) columns += MediaStore.MediaColumns.IS_FAVORITE
+        val extra = columns.size
+        if (!skipped.empty) columns += withPathColumns(MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED)
         var photos = 0
         var videos = 0
         var favorites = 0
@@ -102,8 +146,9 @@ class MediaRepository(private val context: Context) {
                     currentCoroutineContext().ensureActive()
                     val id = cursor.getLong(0)
                     if (id in trash) continue
-                    if (columns.size > 1 && cursor.getInt(1) == 1) favorites++
-                    if (id in skipped) continue
+                    if (Build.VERSION.SDK_INT >= 30 && cursor.getInt(1) == 1) favorites++
+                    if (!skipped.empty && skipped.contains(id, fileKey(readRelativePath(cursor, ""),
+                            cursor.getString(extra).orEmpty(), cursor.getLong(extra+1), cursor.getLong(extra+2)))) continue
                     if (video) videos++ else {
                         photos++
                         if (kotlin.random.Random.nextInt(photos) == 0) coverId = id
@@ -111,6 +156,7 @@ class MediaRepository(private val context: Context) {
                 }
             }
         }
+        skipped.saveLegacyKeys()
         GallerySummary(photos, videos, favorites, coverId?.let { ContentUris.withAppendedId(collection(false), it) })
     }
 
@@ -132,6 +178,8 @@ class MediaRepository(private val context: Context) {
             MediaStore.MediaColumns.HEIGHT, MediaStore.Images.Media.DATE_TAKEN
         )
         if (video) columns += MediaStore.Video.Media.DURATION
+        val generationIndex = columns.size
+        if (Build.VERSION.SDK_INT >= 30) columns += MediaStore.MediaColumns.GENERATION_MODIFIED
         return queryMediaStore(collection, withPathColumns(*columns.toTypedArray()),
             selection, selectionArgs, "${MediaStore.MediaColumns.DATE_ADDED} DESC") { cursor ->
             val album = cursor.getString(6).orEmpty()
@@ -142,6 +190,7 @@ class MediaRepository(private val context: Context) {
                 size = cursor.getLong(3), dateAdded = cursor.getLong(4),
                 dateModified = cursor.getLong(5), albumName = album,
                 width = cursor.getInt(7), height = cursor.getInt(8), dateTaken = cursor.getLong(9),
+                generation = if (Build.VERSION.SDK_INT >= 30) cursor.getLong(generationIndex) else 0L,
                 duration = if (video) cursor.getLong(10) else 0L, relativePath = readRelativePath(cursor, album)
             )
         }
@@ -322,6 +371,7 @@ class MediaRepository(private val context: Context) {
         skippedDao.insert(SkippedItem(
             mediaId = item.id,
             skippedAt = System.currentTimeMillis(),
+            fileKey = item.key(),
             hideDurationDays = hideDays
         ))
     }
@@ -436,11 +486,15 @@ class MediaRepository(private val context: Context) {
     }
 
     suspend fun loadMediaForAlbum(albumName: String): List<MediaItem> = withContext(Dispatchers.IO) {
+        swipeWrites.withLock { }
         skippedDao.deleteExpired()
-        val excluded = (trashDao.getAllIds() + skippedDao.getAllIds()).toSet()
+        val excluded = trashDao.getAllIds().toSet()
+        val skipped = SkipIndex(skippedDao.getAll())
         val selection = "${MediaStore.Images.Media.BUCKET_DISPLAY_NAME} = ?"
-        (queryMedia(false, selection, arrayOf(albumName)) + queryMedia(true, selection, arrayOf(albumName)))
-            .filter { it.id !in excluded }.sortedByDescending { it.dateAdded }
+        val visible = (queryMedia(false, selection, arrayOf(albumName)) + queryMedia(true, selection, arrayOf(albumName)))
+            .filter { it.id !in excluded && !skipped.contains(it) }.sortedByDescending { it.dateAdded }
+        skipped.saveLegacyKeys()
+        visible
     }
 
     suspend fun loadFavorites(): List<MediaItem> = withContext(Dispatchers.IO) {

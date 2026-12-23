@@ -23,14 +23,61 @@
 
     </eightbitlab.com.blurview.BlurTarget>
 
+    <LinearLayout
+        android:id="@+id/duplicate_scan_bar"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/duplicate_bar_height"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_surface_card"
+        android:foreground="?attr/selectableItemBackground"
+        android:elevation="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav_blur"
+        app:layout_constraintStart_toStartOf="@id/bottom_nav_blur"
+        app:layout_constraintEnd_toEndOf="@id/bottom_nav_blur">
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_copy"
+            app:tint="@color/accent_text" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:text="@string/duplicate_background"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp" />
+        <ProgressBar
+            android:id="@+id/duplicate_bar_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="12dp"
+            android:progressBackgroundTint="@color/rim"
+            android:progressTint="@color/primary" />
+        <TextView
+            android:id="@+id/duplicate_bar_percent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/accent_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <!-- Bottom Navigation — Liquid Glass floating pill -->
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/bottom_nav_blur"
         android:layout_width="0dp"
-        android:layout_height="62dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="24dp"
+        android:layout_height="@dimen/nav_size"
+        android:layout_marginStart="@dimen/nav_margin"
+        android:layout_marginEnd="@dimen/nav_margin"
+        android:layout_marginBottom="@dimen/nav_bottom"
         android:background="@drawable/bg_bottom_nav"
         android:elevation="24dp"
         app:blurOverlayColor="@color/glass_overlay"
@@ -44,7 +91,7 @@
             android:layout_height="match_parent"
             android:orientation="horizontal"
             android:gravity="center"
-            android:padding="6dp">
+            android:padding="@dimen/nav_padding">
 
             <!-- Ana Sayfa -->
             <LinearLayout
@@ -58,8 +105,8 @@
                 android:focusable="true">
                 <ImageView
                     android:id="@+id/nav_icon_home"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/nav_icon"
+                    android:layout_height="@dimen/nav_icon"
                     android:src="@drawable/ic_home" />
                 <TextView
                     android:id="@+id/nav_label_home"
@@ -67,7 +114,7 @@
                     android:layout_height="wrap_content"
                     android:text="Ana Sayfa"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:maxLines="1" android:ellipsize="end" android:textSize="11sp"
                     android:fontFamily="sans-serif-medium"
                     android:layout_marginTop="3dp" />
             </LinearLayout>
@@ -84,16 +131,16 @@
                 android:focusable="true">
                 <ImageView
                     android:id="@+id/nav_icon_swipe"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_swipe_rotate" />
+                    android:layout_width="@dimen/nav_icon"
+                    android:layout_height="@dimen/nav_icon"
+                    android:src="@drawable/ic_swipe" />
                 <TextView
                     android:id="@+id/nav_label_swipe"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Kaydır"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:maxLines="1" android:ellipsize="end" android:textSize="11sp"
                     android:fontFamily="sans-serif-medium"
                     android:layout_marginTop="3dp" />
             </LinearLayout>
@@ -110,8 +157,8 @@
                 android:focusable="true">
                 <ImageView
                     android:id="@+id/nav_icon_trash"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/nav_icon"
+                    android:layout_height="@dimen/nav_icon"
                     android:src="@drawable/ic_trash" />
                 <TextView
                     android:id="@+id/nav_label_trash"
@@ -119,7 +166,7 @@
                     android:layout_height="wrap_content"
                     android:text="Çöp Kutusu"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:maxLines="1" android:ellipsize="end" android:textSize="11sp"
                     android:fontFamily="sans-serif-medium"
                     android:layout_marginTop="3dp" />
             </LinearLayout>
@@ -136,8 +183,8 @@
                 android:focusable="true">
                 <ImageView
                     android:id="@+id/nav_icon_settings"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/nav_icon"
+                    android:layout_height="@dimen/nav_icon"
                     android:src="@drawable/ic_settings" />
                 <TextView
                     android:id="@+id/nav_label_settings"
@@ -145,7 +192,7 @@
                     android:layout_height="wrap_content"
                     android:text="Ayarlar"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:maxLines="1" android:ellipsize="end" android:textSize="11sp"
                     android:fontFamily="sans-serif-medium"
                     android:layout_marginTop="3dp" />
             </LinearLayout>
@@ -156,8 +203,8 @@
     <!-- Geri al — sakla düğmesinin ÜSTÜNDE, sağa yaslı; yeşil onayla ile çakışmaz -->
     <ImageButton
         android:id="@+id/btn_nav_undo"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginEnd="22dp"
         android:layout_marginBottom="176dp"
         android:background="@drawable/bg_undo_glass"

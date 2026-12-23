@@ -24,14 +24,19 @@
     <string name="date_apply_range">Bu aralığı kullan</string>
     <string name="date_prev_month">Önceki ay</string>
     <string name="date_next_month">Sonraki ay</string>
-    <string name="date_pick_start_title">Başlangıç tarihini seç</string>
-    <string name="date_pick_end_title">Bitiş tarihini seç</string>
-    <string name="date_range_label">%1$s → %2$s</string>
+    <string name="date_pick_start_title">Başlangıç tarihi</string>
+    <string name="date_pick_end_title">Bitiş tarihi</string>
+    <string name="clear_date_filter">Tarih filtresini kaldır</string>
+    <string name="chosen_date_range">Seçilen aralık</string>
+    <string name="starting_from">%s ve sonrası</string>
     <string name="hide_favorites">Favorileri gizle</string>
+    <string name="trash_select_items">Öğe seç</string>
+    <string name="skip_tag">Etiketlemeden geç</string>
+    <string name="tag_and_advance">Etiketi kaydet ve ilerle</string>
     <string name="show_favorites">Favorileri göster</string>
     <string name="copied">Panoya kopyalandı</string>
     <string name="copy_failed">Kopyalama başarısız</string>
-    <string name="copy_to_clipboard">Panoya Kopyala</string>
+    <string name="copy_to_clipboard">Panoya kopyala</string>
     <string name="apply">Uygula</string>
     <string name="cancel">Vazgeç</string>
 
@@ -39,32 +44,28 @@
     <string name="album">Albüm</string>
     <string name="file_size">Boyut</string>
 
-    <!-- Swipe hints -->
-    <string name="swipe_left_hint">SİL</string>
-    <string name="swipe_right_hint">SAKLA</string>
-
     <!-- Trash screen -->
     <string name="trash_title">Çöp Kutusu</string>
     <string name="trash_empty">Çöp kutusu boş</string>
-    <string name="trash_empty_desc">Sola kaydırdığınız fotoğraf ve videolar burada görünür</string>
-    <string name="trash_empty_button">ÇÖP KUTUSUNU BOŞALT</string>
+    <string name="trash_empty_desc">Sola kaydırdığın fotoğraf ve videolar burada görünür.</string>
+    <string name="trash_empty_button">Çöp kutusunu boşalt</string>
     <string name="days_remaining">%d gün kaldı</string>
     <string name="deleted_today">Silme onayı bekliyor</string>
-    <string name="restore">GERİ GETİR</string>
-    <string name="delete_permanent">KALICI OLARAK SİL</string>
-    <string name="restore_selected">Seçilenleri Geri Getir</string>
+    <string name="restore">Geri getir</string>
+    <string name="delete_permanent">Kalıcı olarak sil</string>
+    <string name="restore_selected">Seçilenleri geri getir</string>
     <string name="delete_selected">Seçilenleri Sil</string>
     <string name="select_all">Tümünü Seç</string>
     <string name="trash_summary">%1$d öğe · %2$s · silmek için onay gerekir</string>
     <string name="trash_selected">%d seçili</string>
 
     <!-- Confirm dialogs -->
-    <string name="confirm_delete_title">Kalıcı Olarak Sil</string>
+    <string name="confirm_delete_title">Kalıcı olarak sil</string>
     <string name="confirm_delete_msg">Bu medya kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
-    <string name="confirm_empty_trash_title">Çöp Kutusunu Boşalt</string>
+    <string name="confirm_empty_trash_title">Çöp kutusunu boşalt</string>
     <string name="confirm_empty_trash_msg">Çöp kutusundaki tüm medyalar kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="confirm_empty_trash_msg_with_size">Çöp kutusundaki tüm medyalar kalıcı olarak silinecek.\n%s alan boşalacak. Bu işlem geri alınamaz.</string>
-    <string name="trash_empty_button_with_size">ÇÖP KUTUSUNU BOŞALT · %s</string>
+    <string name="trash_empty_button_with_size">Çöp kutusunu boşalt · %s</string>
     <string name="confirm_delete_selected_msg">Seçilen %d medya kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="confirm">Onayla</string>
     <string name="restored_success">Geri getirildi</string>
@@ -110,7 +111,7 @@
     <!-- Home dashboard -->
     <string name="home_headline">Galerini temizle</string>
     <string name="home_subhead">Kaydır, ayıkla, yer aç.</string>
-    <string name="home_mixed_title">Karışık kaydır</string>
+    <string name="home_mixed_title">Karışık\nkaydır</string>
     <string name="home_mixed_desc">Fotoğraf ve videoyu birlikte tara</string>
     <string name="home_photos_title">Fotoğraflar</string>
     <string name="home_videos_title">Videolar</string>
@@ -124,7 +125,7 @@
     <string name="home_trash_title">Çöp kutusu</string>
     <string name="home_tools_label">Araçlar</string>
     <string name="home_albums_title">Albümler</string>
-    <string name="album_picker_desc">Bir klasör seç; yalnızca o albümde kaydır.</string>
+    <string name="album_picker_desc">Kaydırmak istediğin albümü seç.</string>
     <string name="album_search_hint">Albüm ara</string>
     <string name="album_back">Geri</string>
     <string name="album_add">Albüme ekle</string>
@@ -154,21 +155,37 @@
 
     <!-- Duplicates -->
     <string name="duplicate_pick_folder_title">Hangi klasördeki kopyalar silinsin?</string>
-    <string name="duplicate_pick_folder_msg">Seçilmeyen klasörlerdeki kopyalar korunur. Tüm klasörler seçilirse en yeni kopya saklanır.</string>
+    <string name="duplicate_pick_folder_msg">Seçilmeyen klasörlerdeki kopyalar korunur. Tümünü seçersen kopya kalmaz.</string>
     <string name="duplicate_delete_from_folders">Seçilenleri sil</string>
     <string name="duplicate_no_folder">Silmek için kopyalara dokun</string>
-    <string name="duplicate_selection_hint">Silmek istediklerine dokun. Basılı tutunca önizlenir.</string>
+    <string name="duplicate_selection_hint">Seçmek için dokun, önizlemek için basılı tut.</string>
     <string name="duplicate_selected_count">%1$d kopya silinecek</string>
-    <string name="duplicate_select_group">Tümünü seç</string>
+    <string name="duplicate_select_group">Fazlaları seç</string>
     <string name="duplicate_clear_group">Seçimi kaldır</string>
-    <string name="duplicate_keep_newest">En yeni kopya saklanır, diğerleri silinir.</string>
-    <string name="analyze_start">Analiz Başlat</string>
-    <string name="duplicate_scan_idle">Galeriyi tarayıp birebir kopyaları, benzer fotoğrafları ve benzer videoları bul.</string>
-    <string name="duplicate_savings_label">kurtarılabilir</string>
+    <string name="select_every_copy">Tümünü seç</string>
+    <string name="all_copies_warning">Bu grupta kopya kalmayacak.</string>
+    <string name="whole_groups_warning">%1$d grupta kopya kalmayacak</string>
+    <string name="scan_counts">%1$d kayıtlı · %2$d yeni veya değişmiş</string>
+    <string name="analyze_start">Taramayı başlat</string>
+    <string name="duplicate_rescan">Güncelle</string>
+    <string name="duplicate_continue">Devam et</string>
+    <string name="duplicate_resume">%1$d dosyanın tarama bilgisi kayıtlı</string>
+    <string name="duplicate_saved">Kayıtlı taramadan devam edebilirsin.</string>
+    <string name="duplicate_scan_info">Diğer ekranlara geçsen de tarama sürer. Hiçbir dosya otomatik silinmez.</string>
+    <string name="duplicate_preparing">Kayıtlar kontrol ediliyor…</string>
+    <string name="duplicate_scanning">Galeri taranıyor…</string>
+    <string name="duplicate_failed">Tarama tamamlanamadı</string>
+    <string name="duplicate_finished">Tarama tamamlandı</string>
+    <string name="duplicate_progress">%3$d kayıtlı · %1$d / %2$d yeni</string>
+    <string name="duplicate_summary">%1$d grup · %2$s kurtarılabilir</string>
+    <string name="duplicate_background">Kopyalar taranıyor</string>
+    <string name="duplicate_percent">%%%1$d</string>
+    <string name="duplicate_scan_idle">Birebir kopyaları ve benzer görüntüleri bul. Hangi dosyaların silineceğini sen seç.</string>
+    <string name="duplicate_savings_label">seçilen dosyaların boyutu</string>
     <string name="duplicate_empty_title">Tekrar eden yok!</string>
     <string name="duplicate_empty_body">Galerinde kopyalanan dosya bulunamadı.</string>
     <string name="duplicate_delete_selected">Seçili kopyaları sil</string>
-    <string name="duplicate_delete_action">Seçili kopyaları sil · %1$s</string>
+    <string name="duplicate_delete_action">Seçilenleri sil · %1$s</string>
     <string name="duplicate_group_count">%1$d kopya</string>
     <string name="duplicate_keep_badge">Saklanacak</string>
     <string name="duplicate_from_folders">Silinecek: %1$s</string>

@@ -5,13 +5,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:overScrollMode="never">
+    android:overScrollMode="never" android:paddingBottom="96dp" android:clipToPadding="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="120dp">
+        android:paddingBottom="12dp">
 
         <!-- Header -->
         <LinearLayout
@@ -21,9 +21,10 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="10dp">
 
-            <TextView style="@style/Widget.Siftly.Title"
+            <TextView style="@style/Widget.Siftly.SettingsTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/settings_header"
                 android:text="@string/settings_title" />
         </LinearLayout>
 
@@ -31,10 +32,49 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings_subtitle"
+            style="@style/Widget.Siftly.SettingsSubtitle"
             android:textColor="@color/on_surface_variant"
             android:textSize="14sp"
             android:paddingHorizontal="20dp"
             android:paddingTop="@dimen/page_gap" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="@dimen/page_gap"
+            android:padding="@dimen/settings_padding"
+            android:orientation="vertical"
+            android:background="@drawable/bg_surface_card">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/appearance_label"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <RadioGroup
+                android:id="@+id/appearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_tag_field"
+                android:padding="4dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/appearance_normal"
+                    style="@style/AppearanceOption"
+                    android:text="@string/appearance_normal" />
+
+                <RadioButton
+                    android:id="@+id/appearance_one"
+                    style="@style/AppearanceOption"
+                    android:text="@string/appearance_one" />
+            </RadioGroup>
+        </LinearLayout>
 
         <!-- ===== SAKLAMA ===== -->
         <LinearLayout
@@ -65,7 +105,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="14 gün"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/accent_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -231,5 +271,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <include layout="@layout/settings_footer" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

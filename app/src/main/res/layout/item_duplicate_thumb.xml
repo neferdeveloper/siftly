@@ -2,8 +2,8 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="104dp"
-    android:layout_height="104dp"
+    android:layout_width="122dp" android:clipToOutline="true"
+    android:layout_height="142dp"
     android:layout_marginEnd="8dp"
     app:cardBackgroundColor="@android:color/transparent"
     app:cardCornerRadius="16dp"
@@ -30,12 +30,17 @@
         android:layout_gravity="bottom"
         android:background="#CC0E0E0E"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="2"
         android:paddingHorizontal="6dp"
         android:paddingVertical="4dp"
         android:textColor="#FFFFFFFF"
-        android:textSize="10sp" />
+        android:textSize="11sp" />
 
+    <TextView android:id="@+id/decision" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:paddingHorizontal="8dp" android:paddingVertical="4dp"
+        android:layout_marginStart="6dp" android:layout_marginTop="6dp" android:layout_marginEnd="38dp"
+        android:background="@drawable/bg_duplicate_action"
+        android:textStyle="bold" android:textSize="11sp" android:textColor="@color/black"/>
     <ImageView
         android:id="@+id/iv_play"
         android:layout_width="22dp"
@@ -45,13 +50,22 @@
         android:src="@drawable/ic_play_circle"
         android:visibility="gone" />
 
-    <ImageView
-        android:id="@+id/iv_check"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_gravity="top|end"
-        android:layout_margin="6dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_check"
-        android:visibility="gone" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <include layout="@layout/duplicate_favorite_badge" />
+
+        <ImageView
+            android:id="@+id/iv_check"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_margin="6dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_check"
+            android:visibility="gone" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

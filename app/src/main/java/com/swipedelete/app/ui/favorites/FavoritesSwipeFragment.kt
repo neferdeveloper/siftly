@@ -25,9 +25,9 @@ import com.swipedelete.app.data.model.MediaItem
 import com.swipedelete.app.data.repository.MediaRepository
 import com.swipedelete.app.databinding.FragmentSwipeBinding
 import com.swipedelete.app.ui.preview.MediaPreviewDialog
+import com.swipedelete.app.ui.widget.showSwipeBackdrop
 import com.swipedelete.app.utils.AppPreferences
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 /**
  * Swipe screen that operates on the user's favorited media.
@@ -44,6 +44,14 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
     private lateinit var prefs: AppPreferences
     private lateinit var repo: MediaRepository
     private var soundManager: com.swipedelete.app.utils.SoundManager? = null
+
+    private val collectionControls = com.swipedelete.app.ui.main.CollectionControls(this, { currentItem }) {
+        currentItem?.let { item ->
+            val refreshed = item.copy(dateModified = System.currentTimeMillis() / 1000)
+            mediaItems[currentIndex] = refreshed
+            showImage(refreshed)
+        }
+    }
 
     private var startEventX = 0f
     private var startEventY = 0f
@@ -67,6 +75,8 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
 
         setupSwipeGesture()
         setupButtons()
+        collectionControls.bind(binding, getString(R.string.home_favorites_title))
+        binding.btnDoneHome.setOnClickListener { parentFragmentManager.popBackStack() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             binding.progressLoading.visibility = View.VISIBLE
@@ -79,7 +89,12 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
     }
 
     private fun showCurrentItem() {
+        binding.swipeFeedback.reset()
         val item = currentItem
+        showSwipeBackdrop(item)
+        binding.actionRow.visibility = if (item == null) View.GONE else View.VISIBLE
+        binding.btnEdit.visibility = if (item?.isImage == true) View.VISIBLE else View.GONE
+        binding.btnDoneHome.setText(R.string.album_back)
         if (item == null) {
             binding.emptyState.visibility = View.VISIBLE
             binding.swipeCard.visibility = View.GONE
@@ -93,14 +108,10 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
         binding.swipeCard.translationY = 0f
         binding.swipeCard.rotation = 0f
         binding.swipeCard.alpha = 1f
-        binding.stampKeep.alpha = 0f
-        binding.stampDelete.alpha = 0f
-        binding.glowLeft.alpha = 0.15f
-        binding.glowRight.alpha = 0.15f
 
         binding.tvAlbum.text = item.albumName.ifBlank { "Favoriler" }
         binding.tvSize.text = item.fileSizeFormatted()
-        binding.tvType.text = if (item.isVideo) "Video" else "JPEG"
+        binding.tvType.text = if (item.isVideo) "Video" else item.mimeType.substringAfter('/').uppercase()
         binding.tvDate.text = item.dateAddedFormatted()
 
         if (item.isVideo) showVideo(item) else showImage(item)
@@ -112,28 +123,13 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
         binding.ivMedia.visibility = View.VISIBLE
         binding.tvVideoDuration.visibility = View.GONE
 
-        val needsBlurBg = item.width > 0 && item.height > 0 && (item.width.toFloat() / item.height > 0.85f)
-        if (needsBlurBg) {
-            binding.ivBlurBg.visibility = View.VISIBLE
-            binding.blurTint.visibility = View.VISIBLE
-            Glide.with(this)
-                .load(item.uri)
-                .transform(
-                    com.bumptech.glide.load.resource.bitmap.CenterCrop(),
-                    com.swipedelete.app.utils.BlurTransformation(22f, 5)
-                )
-                .into(binding.ivBlurBg)
-        } else {
-            binding.ivBlurBg.visibility = View.GONE
-            binding.blurTint.visibility = View.GONE
-        }
-        Glide.with(this).load(item.uri).into(binding.ivMedia)
+        Glide.with(this).load(item.uri)
+            .signature(com.bumptech.glide.signature.ObjectKey(item.dateModified))
+            .into(binding.ivMedia)
     }
 
     private fun showVideo(item: MediaItem) {
         binding.ivMedia.visibility = View.GONE
-        binding.ivBlurBg.visibility = View.GONE
-        binding.blurTint.visibility = View.GONE
         binding.playerView.visibility = View.VISIBLE
         if (item.duration > 0) {
             binding.tvVideoDuration.visibility = View.VISIBLE
@@ -159,8 +155,10 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
     @SuppressLint("ClickableViewAccessibility")
     private fun setupSwipeGesture() {
         binding.swipeCard.setOnTouchListener { v, event ->
+            if (saving) return@setOnTouchListener true
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    binding.swipeFeedback.reset()
                     dX = v.x - event.rawX
                     dY = v.y - event.rawY
                     startEventX = event.rawX
@@ -178,21 +176,16 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
                     v.scaleY = 1f
                     val screenWidth = resources.displayMetrics.widthPixels.toFloat()
                     val threshold = screenWidth * (prefs.swipeThresholdPercent / 100f)
-                    val progress = (abs(newX) / threshold).coerceIn(0f, 1f)
-                    if (newX < 0) {
-                        binding.glowLeft.alpha = 0.15f + progress * 0.65f
-                        binding.glowRight.alpha = 0.15f
-                        binding.stampDelete.alpha = progress
-                        binding.stampKeep.alpha = 0f
-                    } else {
-                        binding.glowRight.alpha = 0.15f + progress * 0.65f
-                        binding.glowLeft.alpha = 0.15f
-                        binding.stampKeep.alpha = progress
-                        binding.stampDelete.alpha = 0f
-                    }
+                    binding.swipeFeedback.showDrag(event.rawX - startEventX, threshold)
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    binding.swipeFeedback.fade()
+                    snapBack(v)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    binding.swipeFeedback.fade()
                     v.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
                     val screenWidth = resources.displayMetrics.widthPixels.toFloat()
                     val threshold = screenWidth * (prefs.swipeThresholdPercent / 100f)
@@ -225,45 +218,42 @@ class FavoritesSwipeFragment : Fragment(R.layout.fragment_swipe) {
         dialog.show(childFragmentManager, "fav_swipe_preview")
     }
 
-    private fun doSwipeLeft() {
-        val item = currentItem ?: return
-        soundManager?.playSwipeLeft()
-        val screenWidth = resources.displayMetrics.widthPixels.toFloat()
-        binding.swipeCard.animate()
-            .translationX(-screenWidth * 1.5f).alpha(0f).rotation(-30f)
-            .setDuration(280).setInterpolator(AccelerateInterpolator())
-            .withEndAction {
-                if (!isAdded || _binding == null) return@withEndAction
-                releasePlayer()
-                viewLifecycleOwner.lifecycleScope.launch { repo.moveToTrash(item) }
-                mediaItems.removeAt(currentIndex)
-                if (currentIndex >= mediaItems.size && currentIndex > 0) currentIndex--
-                showCurrentItem()
-            }.start()
-    }
+    private var saving = false
 
-    private fun doSwipeRight() {
-        soundManager?.playSwipeRight()
-        val screenWidth = resources.displayMetrics.widthPixels.toFloat()
+    private fun doSwipeLeft() = decide(true)
+    private fun doSwipeRight() = decide(false)
+
+    private fun decide(toTrash: Boolean) {
+        val item = currentItem ?: return
+        if (saving) return
+        saving = true
+        if (toTrash) soundManager?.playSwipeLeft() else soundManager?.playSwipeRight()
+        val direction = if (toTrash) -1f else 1f
         binding.swipeCard.animate()
-            .translationX(screenWidth * 1.5f).alpha(0f).rotation(30f)
-            .setDuration(280).setInterpolator(AccelerateInterpolator())
-            .withEndAction {
-                releasePlayer()
-                currentIndex++
-                if (currentIndex >= mediaItems.size) currentIndex = mediaItems.size - 1
-                showCurrentItem()
-            }.start()
+            .translationX(direction * resources.displayMetrics.widthPixels * 1.5f)
+            .alpha(0f).rotation(direction * 30f)
+            .setDuration(280).setInterpolator(AccelerateInterpolator()).start()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val started = android.os.SystemClock.uptimeMillis()
+                repo.recordSwipe(item, toTrash)
+                kotlinx.coroutines.delay((280 - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
+                mediaItems.removeAt(currentIndex)
+                if (currentIndex >= mediaItems.size) currentIndex = 0
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                Toast.makeText(requireContext(), R.string.operation_failed, Toast.LENGTH_SHORT).show()
+            } finally { saving = false }
+            binding.swipeCard.animate().cancel()
+            releasePlayer()
+            showCurrentItem()
+        }
     }
 
     private fun snapBack(v: View) {
         v.animate().translationX(0f).translationY(0f).rotation(0f).alpha(1f)
             .scaleX(1f).scaleY(1f)
             .setDuration(250).setInterpolator(OvershootInterpolator(1.2f)).start()
-        binding.glowLeft.animate().alpha(0.15f).setDuration(200).start()
-        binding.glowRight.animate().alpha(0.15f).setDuration(200).start()
-        binding.stampKeep.animate().alpha(0f).setDuration(200).start()
-        binding.stampDelete.animate().alpha(0f).setDuration(200).start()
     }
 
     private fun setupButtons() {

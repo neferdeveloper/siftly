@@ -72,7 +72,7 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
         adapter = TrashAdapter(
             prefs = prefs,
             onItemClick = { item -> showItemDetail(item) },
-            onItemLongClick = { _ -> updateSelectionUI() }
+            onSelectionChanged = { updateSelectionUI() }
         )
         binding.rvTrash.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvTrash.adapter = adapter
@@ -125,7 +125,7 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
             AlertDialog.Builder(ctx)
                 .setTitle(getString(R.string.confirm_empty_trash_title))
                 .setMessage(getString(R.string.confirm_empty_trash_msg_with_size, reclaimable))
-                .setPositiveButton(getString(R.string.confirm)) { _, _ ->
+                .setPositiveButton(R.string.trash_delete_action) { _, _ ->
                     soundManager?.playTrashEmpty()
                     val itemsToDelete = adapter.currentList.toList()
                     viewModel.emptyTrash(
@@ -141,7 +141,10 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
                     )
                 }
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show()
+                .show().apply {
+                    getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                        .setTextColor(context.getColor(R.color.secondary))
+                }
         }
 
         binding.btnRestoreSelected.setOnClickListener {
@@ -163,7 +166,7 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
             AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.confirm_delete_title))
                 .setMessage(getString(R.string.confirm_delete_selected_msg, selected.size))
-                .setPositiveButton(getString(R.string.confirm)) { _, _ ->
+                .setPositiveButton(R.string.trash_delete_action) { _, _ ->
                     viewModel.deleteMultiple(
                         selected,
                         onDone = {
@@ -181,7 +184,10 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
                     )
                 }
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show()
+                .show().apply {
+                    getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                        .setTextColor(context.getColor(R.color.secondary))
+                }
         }
     }
 
@@ -199,7 +205,9 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
                 binding.tvItemCount.text = getString(R.string.trash_summary, items.size, size)
                 binding.emptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
                 binding.rvTrash.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-                binding.btnEmptyTrash.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+                binding.btnEmptyTrash.visibility = if (items.isEmpty() || adapter.selectionMode) View.GONE else View.VISIBLE
+                binding.btnSelectMode.isEnabled = items.isNotEmpty()
+                binding.btnSelectMode.alpha = if (items.isEmpty()) 0.4f else 1f
                 if (items.isEmpty() && adapter.selectionMode) {
                     adapter.clearSelection()
                     updateSelectionUI()
@@ -211,8 +219,20 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
 
     private fun updateSelectionUI() {
         val selectionMode = adapter.selectionMode
+        binding.btnEmptyTrash.visibility =
+            if (selectionMode || adapter.currentList.isEmpty()) View.GONE else View.VISIBLE
+        with(binding.btnSelectMode) {
+            isSelected = selectionMode
+            setImageResource(if (selectionMode) R.drawable.ic_close else R.drawable.ic_select_items)
+            contentDescription = getString(if (selectionMode) R.string.cancel else R.string.trash_select_items)
+            tooltipText = contentDescription
+        }
         binding.selectionBar.visibility = if (selectionMode) View.VISIBLE else View.GONE
         val count = adapter.getSelectedItems().size
+        listOf(binding.btnRestoreSelected, binding.btnDeleteSelected).forEach {
+            it.isEnabled = count > 0
+            it.alpha = if (count > 0) 1f else 0.4f
+        }
         binding.tvSelectedCount.text = getString(R.string.trash_selected, count)
     }
 
@@ -258,7 +278,7 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
             AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.confirm_delete_title))
                 .setMessage(getString(R.string.confirm_delete_msg))
-                .setPositiveButton(getString(R.string.confirm)) { _, _ ->
+                .setPositiveButton(R.string.trash_delete_action) { _, _ ->
                     viewModel.deletePermanently(
                         item,
                         onDone = {
@@ -270,7 +290,10 @@ class TrashFragment : Fragment(R.layout.fragment_trash) {
                     )
                 }
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show()
+                .show().apply {
+                    getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                        .setTextColor(context.getColor(R.color.secondary))
+                }
         }
 
         dialog.setContentView(detailBinding.root)

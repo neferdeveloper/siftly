@@ -2,13 +2,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="19dp"
     android:height="19dp"
-    android:viewportWidth="19"
-    android:viewportHeight="19">
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M3.17,2.38H6.5L8.3,4.75H15.83C16.7,4.75 17.42,5.47 17.42,6.33V14.25C17.42,15.12 16.7,15.83 15.83,15.83H3.17C2.3,15.83 1.58,15.12 1.58,14.25V3.96C1.58,3.09 2.3,2.38 3.17,2.38Z"
-        android:strokeWidth="1.4"
-        android:strokeColor="#FF9FFAFF"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/tertiary"
+        android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeLineJoin="round"
+        android:pathData="M2.5,7Q2.5,4 5.5,4H8.3Q9.5,4 10.3,4.9L11.9,6.75H18.5Q21.5,6.75 21.5,9.75V17.25Q21.5,20.25 18.5,20.25H5.5Q2.5,20.25 2.5,17.25Z" />
 </vector>

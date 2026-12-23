@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_brand" translatable="false">Siftly</string>
+    <string name="appearance_label">Arayüz</string>
+    <string name="appearance_normal">Normal</string>
+    <string name="appearance_one" translatable="false">One UI</string>
+    <bool name="default_one_ui">false</bool>
+    <style name="AppearanceOption" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_appearance_option</item>
+        <item name="android:button">@null</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:textColor">@color/appearance_ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <string name="one_credit">Josh Skinner’ın <a href="https://www.figma.com/community/file/1456035621603784201/one-ui-design-kit">One UI Design Kit v4.0</a> çalışmasından Siftly için uyarlandı. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></string>
+    <color name="one_secondary">#848487</color>
+    <style name="OneHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">108dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">36sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.035</item>
+    </style>
+    <style name="OneGroup" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/bg_surface_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+</resources>

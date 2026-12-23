@@ -4,6 +4,14 @@ plugins {
     id 'com.google.devtools.ksp'
 }
 
+// The testable One UI build has separate storage, launcher resources and signing identity.
+def oneUi = project.hasProperty('oneUi')
+def prototypeSigning = new Properties()
+if (oneUi) {
+    def props = new File(System.getProperty('user.home'), '.android/siftly-one.properties')
+    if (props.exists()) props.withInputStream { prototypeSigning.load(it) }
+}
+
 def releaseSigning = new Properties()
 def signingFile = rootProject.file('signing.properties')
 if (signingFile.exists()) signingFile.withInputStream { releaseSigning.load(it) }
@@ -19,20 +27,34 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.swipedelete.app"
+        applicationId oneUi ? "com.swipedelete.app.oneui" : "com.swipedelete.app"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 10
+        versionName oneUi ? "1.9-one" : "1.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         if (project.hasProperty('phoneArm64')) {
             ndk { abiFilters 'arm64-v8a' }
         }
     }
 
+    if (oneUi) {
+        sourceSets {
+            debug.res.srcDir 'src/oneUi/res'
+            release.res.srcDir 'src/oneUi/res'
+        }
+    }
+
     signingConfigs {
+        prototype {
+            storeFile new File(System.getProperty('user.home'), '.android/siftly-one.jks')
+            storePassword prototypeSigning.getProperty("storePassword")
+            keyAlias "siftlyone"
+            keyPassword prototypeSigning.getProperty("storePassword")
+        }
         release {
-            storeFile rootProject.file(releaseSigning.getProperty("storeFile", "release.jks"))
+            def store = releaseSigning.getProperty("storeFile")
+            storeFile store ? rootProject.file(store) : file("release.jks")
             storePassword releaseSigning.getProperty("storePassword")
             keyAlias releaseSigning.getProperty("keyAlias")
             keyPassword releaseSigning.getProperty("keyPassword")
@@ -47,7 +69,8 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig releaseSigning.containsKey('storeFile') ? signingConfigs.release : signingConfigs.debug
+            // Without local signing details, anyone can still build with the debug key.
+            signingConfig oneUi ? signingConfigs.prototype : (signingFile.exists() ? signingConfigs.release : signingConfigs.debug)
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -65,9 +88,9 @@ android {
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'com.google.android.material:material:1.11.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'

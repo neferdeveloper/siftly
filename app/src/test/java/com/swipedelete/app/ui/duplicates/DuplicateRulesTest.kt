@@ -66,4 +66,35 @@ class DuplicateRulesTest {
         }
         return out
     }
+
+    @Test fun bandsPreserveCandidatesEvenWhenHighBitsChange() {
+        val a = DuplicateRules.bands(0L)
+        val b = DuplicateRules.bands(Long.MIN_VALUE or 127L.shl(5).and(31L.shl(5)))
+        assertTrue(a.any { it in b })
+    }
+    @Test fun trimmedClipCanMatchAtEitherEndButOneCommonFrameIsNotEnough() {
+        assertTrue(DuplicateRules.nearDuration(11_000, 12_000))
+        assertFalse(DuplicateRules.nearDuration(11_000, 13_000))
+        val short = DuplicateRules.videoTimesUs(11_000)
+        val long = DuplicateRules.videoTimesUs(12_000)
+        assertEquals(short[0], long[0])
+        assertEquals(short[1] + 1_000_000, long[1])
+        val a = DuplicateRules.Sample(0, 0, IntArray(64))
+        val b = DuplicateRules.Sample(0, 0, IntArray(64) { 0xffffff })
+        val clip = listOf(a, b, a, b)
+        assertTrue(DuplicateRules.similarVideo(clip, clip, 11_000, 12_000))
+        assertFalse(DuplicateRules.similarVideo(clip, listOf(a, a, b, a), 11_000, 12_000))
+    }
+
+    @Test fun colorsAndFrameOrderMatter() {
+        val red = DuplicateRules.Sample(0,0,IntArray(64) { 0xff0000 })
+        val blue = DuplicateRules.Sample(0,0,IntArray(64) { 255 })
+        assertFalse(DuplicateRules.similar(red, blue))
+        val clip = listOf(red,red,blue,blue)
+        assertFalse(DuplicateRules.possibleVideo(clip,clip.reversed(),5000,5000))
+        assertTrue(DuplicateRules.possibleVideo(clip,listOf(blue,red),5000,5000))
+        assertFalse(DuplicateRules.similarVideo(clip,clip.reversed(),5000,5000))
+        assertFalse(DuplicateRules.similarVideo(clip,clip,5000,7000))
+        assertTrue(DuplicateRules.similarVideo(clip,listOf(red,blue,blue,blue),5000,5100))
+    }
 }

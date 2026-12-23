@@ -6,7 +6,11 @@
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="10dp"
-    android:paddingBottom="24dp">
+    android:paddingBottom="100dp">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:overScrollMode="never">
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,6 +25,11 @@
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="17sp"
+            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:text="@string/date_pick_start_title" />
@@ -39,7 +48,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="4dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal">
 
         <View
@@ -58,21 +67,22 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="#FF2A2A2A" />
+            android:background="@color/surface_bright" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="22dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageButton
             android:id="@+id/btn_prev_month"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_icon_circle"
+            android:padding="12dp"
             android:contentDescription="@string/date_prev_month"
             android:src="@drawable/ic_chevron_left" />
 
@@ -88,9 +98,10 @@
 
         <ImageButton
             android:id="@+id/btn_next_month"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_icon_circle"
+            android:padding="12dp"
             android:contentDescription="@string/date_next_month"
             android:rotation="180"
             android:src="@drawable/ic_chevron_left" />
@@ -100,7 +111,7 @@
         android:id="@+id/weekday_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal" />
 
     <LinearLayout
@@ -109,32 +120,37 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:orientation="vertical" />
+      </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
+        android:id="@+id/range_summary"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="18dp"
+        android:layout_height="wrap_content"
+        android:paddingVertical="7dp"
+        android:layout_marginTop="6dp"
         android:background="@drawable/bg_album_row"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
+        android:visibility="gone"
         android:paddingHorizontal="14dp">
 
         <TextView
             android:id="@+id/tv_range_label"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="@string/date_start_label"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tv_selected"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_marginTop="2dp"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:textColor="@color/primary"
-            android:textSize="13sp"
+            android:textColor="@color/accent_text"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -142,11 +158,11 @@
         android:id="@+id/btn_next"
         android:layout_width="match_parent"
         android:layout_height="54dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:background="@drawable/bg_btn_primary"
         android:gravity="center"
         android:text="@string/date_go_end"
-        android:textColor="@color/black"
+        android:textColor="@color/action_ink"
         android:textSize="15sp" />
 
 </LinearLayout>

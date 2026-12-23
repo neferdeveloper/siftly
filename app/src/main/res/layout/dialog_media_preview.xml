@@ -21,6 +21,13 @@
         android:layout_height="match_parent"
         android:visibility="gone"
         app:use_controller="true"
+        app:show_previous_button="false"
+        app:show_next_button="false"
+        app:played_color="@color/primary"
+        app:scrubber_color="@color/primary"
+        app:buffered_color="#80FFFFFF"
+        app:unplayed_color="#40FFFFFF"
+        app:bar_height="5dp"
         app:resize_mode="fit" />
 
     <!-- Top bar: close + title -->
@@ -37,8 +44,8 @@
 
         <com.swipedelete.app.ui.widget.CircleImageButton
             android:id="@+id/btn_popup_close"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_icon_circle"
             android:src="@drawable/ic_close"
             android:padding="10dp"
@@ -53,8 +60,10 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:visibility="gone" />
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="-0.02"
+            android:layout_marginEnd="10dp" />
 
         <TextView
             android:id="@+id/tv_zoom_percent"

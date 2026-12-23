@@ -40,12 +40,14 @@
                 app:layout_constraintStart_toStartOf="@id/iv_thumbnail"
                 app:layout_constraintTop_toTopOf="@id/iv_thumbnail" />
 
-            <CheckBox
+            <androidx.appcompat.widget.AppCompatCheckBox
                 android:id="@+id/checkbox"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_margin="4dp"
-                android:buttonTint="@color/secondary"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_trash_check_target"
+                android:button="@null"
+                app:buttonCompat="@null"
+                android:contentDescription="@string/trash_select_items"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="@id/iv_thumbnail"
                 app:layout_constraintTop_toTopOf="@id/iv_thumbnail" />

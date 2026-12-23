@@ -120,6 +120,10 @@ class MemeFinderFragment : Fragment(R.layout.fragment_meme_finder) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
             val compact = resources.configuration.screenHeightDp < 520
+            binding.rvMemes.apply {
+                val bottom = ((if (typing) 8 else 96) * resources.displayMetrics.density).toInt()
+                if (paddingBottom != bottom) setPadding(paddingLeft, paddingTop, paddingRight, bottom)
+            }
             binding.scanPanel.isVisible = !typing
             binding.topBar.isVisible = !typing || !compact
             binding.tagScroll.isVisible = !typing || !compact
@@ -184,7 +188,7 @@ class MemeFinderFragment : Fragment(R.layout.fragment_meme_finder) {
                 isCheckedIconVisible = false
                 isChecked = selected
                 setEnsureMinTouchTargetSize(true)
-                setTextColor(context.getColor(if (selected) R.color.background else R.color.text_primary))
+                setTextColor(context.getColor(if (selected) R.color.action_ink else R.color.text_primary))
                 chipBackgroundColor = ColorStateList.valueOf(context.getColor(
                     if (selected) R.color.primary else R.color.surface_elevated
                 ))

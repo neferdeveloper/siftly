@@ -1,7 +1,8 @@
 package com.swipedelete.app.ui.edit
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
+import android.graphics.drawable.GradientDrawable
+import androidx.core.view.isVisible
+import kotlin.math.roundToInt
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -14,7 +15,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.View
-import android.view.animation.OvershootInterpolator
 import android.widget.Toast
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,7 +24,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.swipedelete.app.databinding.BottomSheetSaveChoiceBinding
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.bumptech.glide.Glide
 import com.swipedelete.app.R
 import com.swipedelete.app.databinding.ActivityEditMediaBinding
 import kotlinx.coroutines.Dispatchers
@@ -82,11 +81,6 @@ class EditMediaActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Full screen, no status bar
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        )
         binding = ActivityEditMediaBinding.inflate(layoutInflater)
         setContentView(binding.root)
         com.swipedelete.app.utils.LiquidGlass.clipCircleButtons(binding.root)
@@ -105,19 +99,15 @@ class EditMediaActivity : AppCompatActivity() {
             }
         }
 
-        loadIntoViews(mediaUri!!)
-        loadBitmapAsync(mediaUri!!)
-        setupTabs()
         setupTools()
-        setupButtons()
-        // Start in crop mode
-        switchMode(drawMode = false, animate = false)
-    }
-
-    // ── Image loading ──────────────────────────────────────────────────────────
-
-    private fun loadIntoViews(uri: Uri) {
-        Glide.with(this).load(uri).skipMemoryCache(true).into(binding.ivDrawBase)
+        setupSwatches()
+        switchMode(false)
+        binding.cropView.drawAnnotations = binding.drawingCanvas::render
+        binding.cropView.onSelectionChanged = ::updateUndo
+        binding.drawingCanvas.onDrawingChanged = ::updateUndo
+        binding.btnCloseEdit.setOnClickListener { finish() }
+        setSaving(saving)
+        loadBitmapAsync(mediaUri!!)
     }
 
     private fun loadBitmapAsync(uri: Uri) {
@@ -144,6 +134,8 @@ class EditMediaActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     currentBitmap = bmp
                     binding.cropView.setImageBitmap(bmp)
+                    if (bmp != null) binding.drawingCanvas.setImageSize(bmp.width, bmp.height)
+                    setSaving(saving)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (_: Exception) {
@@ -152,21 +144,12 @@ class EditMediaActivity : AppCompatActivity() {
         }
     }
 
-    // ── Tabs ───────────────────────────────────────────────────────────────────
-
-    private fun setupTabs() {
-        binding.toolCrop.root.setOnClickListener {
-            pulse(it)
-            switchMode(false)
-        }
+    private fun setupTools() {
+        binding.toolCrop.root.setOnClickListener { switchMode(false) }
         binding.toolDraw.root.setOnClickListener {
-            pulse(it)
             if (!isDrawMode) applyCropToWorkingBitmap()
             switchMode(true)
         }
-    }
-
-    private fun setupTools() {
         binding.toolCrop.toolIcon.setImageResource(R.drawable.ic_crop)
         binding.toolCrop.toolLabel.setText(R.string.edit_crop)
         binding.toolDraw.toolIcon.setImageResource(R.drawable.ic_pencil)
@@ -177,167 +160,95 @@ class EditMediaActivity : AppCompatActivity() {
         binding.toolRotate.toolLabel.setText(R.string.edit_rotate)
 
         binding.toolUndo.root.setOnClickListener {
-            pulse(it)
-            binding.drawingCanvas.undo()
+            if (isDrawMode) binding.drawingCanvas.undo()
+            else binding.cropView.setImageBitmap(currentBitmap)
+            updateUndo()
         }
         binding.toolRotate.root.setOnClickListener {
-            pulse(it)
-            rotatePreview()
+            if (!isDrawMode) applyCropToWorkingBitmap()
+            val source = currentBitmap ?: return@setOnClickListener
+            val rotated = ImageEditOperation.RotateClockwise.applyTo(source)
+            binding.drawingCanvas.transformStrokes(Matrix().apply {
+                setRotate(90f)
+                postTranslate(source.height.toFloat(), 0f)
+            })
+            rotationSteps = (rotationSteps + 1) % 4
+            editOperations += ImageEditOperation.RotateClockwise
+            showBitmap(rotated)
         }
-        binding.btnSaveBar.setOnClickListener {
-            pulse(it)
-            showSaveDialog()
-        }
+        binding.btnSaveBar.setOnClickListener { showSaveDialog() }
     }
 
-    private fun rotatePreview() {
-        if (!isDrawMode) {
-            binding.cropView.rotateClockwise()
-            currentBitmap = binding.cropView.exportCropped() ?: currentBitmap
-            editOperations += ImageEditOperation.RotateClockwise
-            rotationSteps = (rotationSteps + 1) % 4
-            return
-        }
-        rotationSteps = (rotationSteps + 1) % 4
-        val src = currentBitmap ?: return
-        currentBitmap = rotateBitmap(src, 90f)
-        editOperations += ImageEditOperation.RotateClockwise
-        binding.cropView.setImageBitmap(currentBitmap)
-        binding.ivCropPreview.setImageBitmap(currentBitmap)
+    private fun showBitmap(bitmap: Bitmap) {
+        currentBitmap = bitmap
+        binding.cropView.setImageBitmap(bitmap)
+        binding.ivCropPreview.setImageBitmap(bitmap)
+        binding.drawingCanvas.setImageSize(bitmap.width, bitmap.height)
+        updateUndo()
     }
 
     private fun applyCropToWorkingBitmap() {
+        val source = currentBitmap ?: return
         val selection = binding.cropView.normalizedSelection()
-        val cropped = binding.cropView.exportCropped() ?: return
-        if (selection.left > 0f || selection.top > 0f || selection.right < 1f || selection.bottom < 1f) {
-            editOperations += ImageEditOperation.Crop(selection)
+        val operation = ImageEditOperation.Crop(selection)
+        val cropped = operation.applyTo(source)
+        if (cropped !== source) {
+            editOperations += operation
+            binding.drawingCanvas.transformStrokes(Matrix().apply {
+                setTranslate(-(selection.left * source.width).roundToInt().toFloat(),
+                    -(selection.top * source.height).roundToInt().toFloat())
+            })
         }
-        currentBitmap = cropped
-        binding.cropView.setImageBitmap(cropped)
-        binding.ivCropPreview.setImageBitmap(cropped)
+        showBitmap(cropped)
     }
 
-    private fun rotateBitmap(source: Bitmap, degrees: Float): Bitmap {
-        val matrix = Matrix().apply { postRotate(degrees) }
-        return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
+    private fun updateUndo() {
+        val rect = binding.cropView.normalizedSelection()
+        val canUndo = if (isDrawMode) binding.drawingCanvas.hasDrawing()
+            else rect.left > 0f || rect.top > 0f || rect.right < 1f || rect.bottom < 1f
+        binding.toolUndo.root.apply {
+            isEnabled = canUndo && !saving
+            alpha = if (isEnabled) 1f else 0.42f
+            contentDescription = getString(if (isDrawMode) R.string.edit_undo else R.string.editor_reset)
+        }
     }
 
-    private fun switchMode(drawMode: Boolean, animate: Boolean = true) {
+    private fun switchMode(drawMode: Boolean) {
         isDrawMode = drawMode
-
-        // Tab pill highlight
-        if (drawMode) {
-            binding.toolDraw.toolIcon.setColorFilter(getColor(R.color.primary))
-            binding.toolDraw.toolLabel.setTextColor(getColor(R.color.primary))
-            binding.toolCrop.toolIcon.setColorFilter(Color.WHITE)
-            binding.toolCrop.toolLabel.setTextColor(Color.WHITE)
-        } else {
-            binding.toolCrop.toolIcon.setColorFilter(getColor(R.color.primary))
-            binding.toolCrop.toolLabel.setTextColor(getColor(R.color.primary))
-            binding.toolDraw.toolIcon.setColorFilter(Color.WHITE)
-            binding.toolDraw.toolLabel.setTextColor(Color.WHITE)
+        listOf(binding.toolCrop, binding.toolDraw).forEach { tool ->
+            val active = (tool == binding.toolDraw) == drawMode
+            val color = getColor(if (active) R.color.editor_ink else R.color.text_primary)
+            tool.root.isSelected = active
+            tool.toolIcon.setColorFilter(color)
+            tool.toolLabel.setTextColor(color)
         }
-
-        if (animate) {
-            if (drawMode) {
-                binding.cropView.visibility = View.GONE
-                binding.ivCropPreview.visibility = View.VISIBLE
-                binding.drawingCanvas.alpha = 0f
-                binding.drawingCanvas.visibility = View.VISIBLE
-                binding.drawingCanvas.animate().alpha(1f).setDuration(220).start()
-                binding.drawColors.alpha = 0f
-                binding.drawColors.visibility = View.VISIBLE
-                binding.drawColors.animate().alpha(1f).setDuration(220).start()
-                binding.cropHint.animate().alpha(0f).setDuration(180)
-                    .setListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(a: Animator) {
-                            binding.cropHint.visibility = View.GONE
-                        }
-                    }).start()
-            } else {
-                binding.cropView.visibility = View.VISIBLE
-                binding.ivCropPreview.visibility = View.GONE
-                binding.drawingCanvas.animate().alpha(0f).setDuration(180)
-                    .setListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(a: Animator) {
-                            binding.drawingCanvas.visibility = View.GONE
-                        }
-                    }).start()
-                binding.drawColors.animate().alpha(0f).setDuration(180)
-                    .setListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(a: Animator) {
-                            binding.drawColors.visibility = View.GONE
-                        }
-                    }).start()
-                binding.cropHint.visibility = View.GONE
-            }
-        } else {
-            binding.drawingCanvas.visibility = if (drawMode) View.VISIBLE else View.GONE
-            binding.drawColors.visibility = if (drawMode) View.VISIBLE else View.GONE
-            binding.cropHint.visibility = View.GONE
-            binding.cropView.visibility = if (drawMode) View.GONE else View.VISIBLE
-            binding.ivCropPreview.visibility = if (drawMode) View.VISIBLE else View.GONE
-        }
+        binding.cropView.isVisible = !drawMode
+        binding.ivCropPreview.isVisible = drawMode
+        binding.drawingCanvas.isVisible = drawMode
+        binding.drawColors.isVisible = drawMode
+        updateUndo()
     }
 
-    // ── Buttons ────────────────────────────────────────────────────────────────
-
-    private fun setupButtons() {
-        binding.btnCloseEdit.setOnClickListener {
-            it.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-                it.animate().scaleX(1f).scaleY(1f).setDuration(120)
-                    .setInterpolator(OvershootInterpolator()).start()
-            }.start()
-            finish()
-        }
-
-        // Tap hint is informational; crop happens on the overlay itself.
-        binding.ivCropPreview.setOnClickListener { }
-        binding.cropHint.setOnClickListener { }
-
-        // Draw toolbar
-        binding.btnUndoDraw.setOnClickListener {
-            pulse(it); binding.drawingCanvas.undo()
-        }
-        binding.btnClearDraw.setOnClickListener {
-            pulse(it); binding.drawingCanvas.clear()
-        }
-
-        // Color swatches
-        fun pickColor(colorInt: Int, swatch: View) {
-            binding.drawingCanvas.strokeColor = colorInt
-            listOf(
-                binding.colorRed, binding.colorWhite, binding.colorBlack,
-                binding.colorYellow, binding.colorBlue
-            ).forEach {
-                it.animate().scaleX(if (it == swatch) 1.45f else 1f)
-                    .scaleY(if (it == swatch) 1.45f else 1f)
-                    .setDuration(150).setInterpolator(OvershootInterpolator(2f)).start()
+    private fun setupSwatches() {
+        val swatches = listOf(
+            binding.colorRed to 0xFFFF4444.toInt(), binding.colorWhite to Color.WHITE,
+            binding.colorBlack to 0xFF222222.toInt(), binding.colorYellow to 0xFFFFCC00.toInt(),
+            binding.colorBlue to 0xFF4488FF.toInt()
+        )
+        swatches.forEach { (button, color) ->
+            button.setImageDrawable(GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+                setStroke(resources.displayMetrics.density.roundToInt(), 0x55FFFFFF)
+            })
+            button.setOnClickListener {
+                binding.drawingCanvas.strokeColor = color
+                swatches.forEach { (view, _) -> view.isSelected = view == button }
             }
         }
-        binding.colorRed.setOnClickListener    { pickColor(Color.parseColor("#FF4444"), it) }
-        binding.colorWhite.setOnClickListener  { pickColor(Color.WHITE, it) }
-        binding.colorBlack.setOnClickListener  { pickColor(Color.parseColor("#222222"), it) }
-        binding.colorYellow.setOnClickListener { pickColor(Color.parseColor("#FFCC00"), it) }
-        binding.colorBlue.setOnClickListener   { pickColor(Color.parseColor("#4488FF"), it) }
-
-        binding.btnSaveEdit.setOnClickListener {
-            it.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).withEndAction {
-                it.animate().scaleX(1f).scaleY(1f).setDuration(120)
-                    .setInterpolator(OvershootInterpolator()).start()
-            }.start()
-            showSaveDialog()
-        }
+        binding.colorRed.isSelected = true
+        binding.drawingCanvas.strokeColor = swatches.first().second
     }
-
-    private fun pulse(v: View) {
-        v.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-            v.animate().scaleX(1f).scaleY(1f).setDuration(120)
-                .setInterpolator(OvershootInterpolator()).start()
-        }.start()
-    }
-
-    // ── Save ───────────────────────────────────────────────────────────────────
 
     private fun showSaveDialog() {
         val hasEdits = currentBitmap != null || binding.drawingCanvas.hasDrawing() || rotationSteps != 0
@@ -365,8 +276,15 @@ class EditMediaActivity : AppCompatActivity() {
 
     private fun setSaving(value: Boolean) {
         saving = value
-        binding.btnSaveEdit.isEnabled = !value
-        binding.btnSaveBar.isEnabled = !value
+        val ready = !value && currentBitmap != null
+        binding.btnSaveBar.setText(if (value) R.string.editor_saving else R.string.editor_save)
+        binding.btnSaveBar.isEnabled = ready
+        binding.toolCrop.root.isEnabled = ready
+        binding.toolDraw.root.isEnabled = ready
+        binding.toolRotate.root.isEnabled = ready
+        binding.drawingCanvas.isEnabled = ready
+        binding.cropView.isEnabled = ready
+        updateUndo()
     }
 
     private fun showSaveError(message: String = getString(R.string.operation_failed)) {
@@ -450,52 +368,35 @@ class EditMediaActivity : AppCompatActivity() {
         val preview = currentBitmap ?: return null
         val operations = editOperations.toList()
         return withContext(Dispatchers.Default) {
-        // The 4096px limit is for interactive preview only, never for saved pixels.
-        val base = if (downsampled) {
-            withContext(Dispatchers.IO) decode@ {
-                val uri = mediaUri ?: return@decode null
-                var bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(contentResolver, uri)) { decoder, _, _ ->
-                        decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            // The 4096px limit is for interactive preview only, never for saved pixels.
+            val base = if (downsampled) {
+                withContext(Dispatchers.IO) decode@ {
+                    val uri = mediaUri ?: return@decode null
+                    var bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(contentResolver, uri)) { decoder, _, _ ->
+                            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                        }
+                    } else contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+                        ?: return@decode null
+                    for (operation in operations) {
+                        val next = operation.applyTo(bitmap)
+                        if (next !== bitmap) bitmap.recycle()
+                        bitmap = next
                     }
-                } else contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-                    ?: return@decode null
-                for (operation in operations) {
-                    val next = operation.applyTo(bitmap)
-                    if (next !== bitmap) bitmap.recycle()
-                    bitmap = next
-                }
-                bitmap
-            } ?: return@withContext null
-        } else preview
+                    bitmap
+                } ?: return@withContext null
+            } else preview
 
-        withContext(Dispatchers.Main) {
-        if (binding.drawingCanvas.hasDrawing()) {
-            val mutable = base.copy(Bitmap.Config.ARGB_8888, true)
-            val canvas = Canvas(mutable)
-            val ivW = binding.ivDrawBase.width.toFloat()
-            val ivH = binding.ivDrawBase.height.toFloat()
-            if (ivW > 0 && ivH > 0) {
-                val bmpAspect = mutable.width.toFloat() / mutable.height.toFloat()
-                val viewAspect = ivW / ivH
-                val scale: Float
-                val dx: Float; val dy: Float
-                if (bmpAspect > viewAspect) {
-                    scale = mutable.width.toFloat() / ivW
-                    dx = 0f; dy = (ivH - mutable.height / scale) / 2f * scale
-                } else {
-                    scale = mutable.height.toFloat() / ivH
-                    dy = 0f; dx = (ivW - mutable.width / scale) / 2f * scale
-                }
-                canvas.save()
-                canvas.translate(-dx, -dy)
-                canvas.scale(scale, scale)
-                withContext(Dispatchers.Main) { binding.drawingCanvas.draw(canvas) }
-                canvas.restore()
+            withContext(Dispatchers.Main) {
+                if (binding.drawingCanvas.hasDrawing()) {
+                    val mutable = base.copy(Bitmap.Config.ARGB_8888, true)
+                    val transform = Matrix().apply {
+                        setScale(base.width.toFloat() / preview.width, base.height.toFloat() / preview.height)
+                    }
+                    binding.drawingCanvas.render(Canvas(mutable), transform)
+                    mutable
+                } else base
             }
-            mutable
-        } else base
-        }
         }
     }
 

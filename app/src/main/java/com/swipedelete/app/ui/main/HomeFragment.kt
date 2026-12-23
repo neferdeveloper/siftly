@@ -35,8 +35,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val coral = R.drawable.bg_category_coral
         bindCategory(binding.cardPhotos.root, R.drawable.ic_image, R.string.home_photos_title, green)
         bindCategory(binding.cardVideos.root, R.drawable.ic_play, R.string.home_videos_title, green)
-        bindCategory(binding.cardFavorites.root, R.drawable.ic_heart, R.string.home_favorites_title, green)
-        bindCategory(binding.cardTrashSummary.root, R.drawable.ic_trash_outline, R.string.home_trash_title, coral, R.drawable.ic_arrow_up_right_coral)
+        bindCategory(binding.cardFavorites.root, R.drawable.ic_favorite_border, R.string.home_favorites_title, green)
+        bindCategory(binding.cardTrashSummary.root, R.drawable.ic_trash, R.string.home_trash_title, coral, R.drawable.ic_arrow_up_right_coral)
         bindTool(binding.cardAlbums.root, R.drawable.ic_folder, R.string.home_albums_title)
         bindTool(binding.cardDuplicates.root, R.drawable.ic_copy, R.string.home_duplicates_title)
 
@@ -46,7 +46,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             mediaPermissionLauncher.launch(com.swipedelete.app.utils.PermissionHelper.getRequiredPermissions())
         }
         LiquidGlass.clipCircleButtons(view)
-        binding.ivBrand.setImageResource(R.drawable.logo_siftly)
     }
 
     private val mediaPermissionLauncher = registerForActivityResult(
@@ -91,7 +90,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     ) {
         val row = IncludeHomeCategoryBinding.bind(card)
         row.ivCategoryIcon.setImageResource(icon)
+        row.ivCategoryIcon.setColorFilter(when(icon) {
+            R.drawable.ic_play -> 0xFFBCAFFF.toInt()
+            R.drawable.ic_favorite_border -> 0xFFFFA6A1.toInt()
+            R.drawable.ic_trash -> 0xFF9FD2FF.toInt()
+            else -> requireContext().getColor(R.color.photo_icon)
+        })
         row.ivCategoryArrow.setImageResource(arrow)
+        val configuration = resources.configuration
+        if (row.ivCategoryArrow.visibility == View.VISIBLE &&
+            (configuration.screenWidthDp < 360 || configuration.fontScale > 1.15f)) {
+            row.ivCategoryArrow.visibility = View.GONE
+            val padding = (7 * resources.displayMetrics.density).toInt()
+            (row.ivCategoryIcon.parent as View).setPaddingRelative(padding, 0, padding, 0)
+        }
         row.tvCategoryTitle.setText(title)
         card.setBackgroundResource(background)
     }

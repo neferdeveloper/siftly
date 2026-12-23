@@ -8,27 +8,6 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <!-- Kept for swipe feedback bindings; Figma has no ambient glow, so they stay invisible. -->
-    <View
-        android:id="@+id/glow_left"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <View
-        android:id="@+id/glow_right"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <!-- ===== TOP GRADIENT OVERLAY ===== -->
     <View
         android:id="@+id/top_gradient_overlay"
@@ -83,10 +62,10 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:fontFamily="sans-serif"
-                    android:text="KARIŞIK"
-                    android:textColor="@color/primary"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.04" />
+                    android:text="Karışık"
+                    android:textColor="@color/action_ink"
+                    android:textSize="11sp"
+                    android:letterSpacing="0" android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/chip_photos"
@@ -98,10 +77,10 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:fontFamily="sans-serif"
-                    android:text="FOTOĞRAF"
+                    android:text="Fotoğraf"
                     android:textColor="@color/on_surface_variant"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.04" />
+                    android:textSize="11sp"
+                    android:letterSpacing="0" android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/chip_videos"
@@ -113,10 +92,10 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:fontFamily="sans-serif"
-                    android:text="VİDEO"
+                    android:text="Video"
                     android:textColor="@color/on_surface_variant"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.04" />
+                    android:textSize="11sp"
+                    android:letterSpacing="0" android:textStyle="bold" />
 
                 <com.swipedelete.app.ui.widget.CircleImageButton
                     android:id="@+id/btn_date_filter"
@@ -125,35 +104,74 @@
                     android:layout_marginStart="4dp"
                     android:background="@drawable/bg_glass_circle"
                     android:src="@drawable/ic_calendar"
-                    android:padding="10dp"
-                    android:contentDescription="Date filter" />
+                    android:padding="8dp"
+                    android:contentDescription="@string/select_date_range"
+                    android:tooltipText="@string/select_date_range" />
 
-        <com.swipedelete.app.ui.widget.CircleImageButton
-            android:id="@+id/btn_hide_favorites"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/bg_glass_circle"
-            android:src="@drawable/ic_heart_off"
-            android:padding="9dp"
-            android:contentDescription="@string/hide_favorites" />
+                <com.swipedelete.app.ui.widget.CircleImageButton
+                    android:id="@+id/btn_hide_favorites"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_glass_circle"
+                    android:src="@drawable/ic_heart_filter"
+                    android:padding="8dp"
+                    android:contentDescription="@string/hide_favorites" />
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.chip.Chip
+        <TextView
+            android:id="@+id/collection_back"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="16dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="20dp"
+            android:background="@drawable/bg_filter_capsule"
+            android:drawableStart="@drawable/ic_chevron_left"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:textColor="@color/text_primary"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone" />
+
+        <LinearLayout
             android:id="@+id/chip_date_filter"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
-            android:text="Tüm tarihler"
-            android:textColor="@color/text_primary"
-            android:textSize="12sp"
-            android:visibility="gone"
-            app:chipBackgroundColor="#A8202020"
-            app:chipStrokeColor="#3DFFFFFF"
-            app:chipStrokeWidth="1dp"
-            app:closeIconVisible="true"
-            app:closeIconTint="@color/text_primary" />
+            android:background="@drawable/bg_date_range"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="2dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/date_filter_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:paddingVertical="6dp"
+                android:textColor="@color/text_primary"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <com.swipedelete.app.ui.widget.CircleImageButton
+                android:id="@+id/clear_date_filter"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="14dp"
+                android:background="@android:color/transparent"
+                android:src="@drawable/ic_close"
+                android:contentDescription="@string/clear_date_filter" />
+        </LinearLayout>
 
     </LinearLayout>
 
@@ -167,6 +185,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Stationary layer, exposed only as the opaque card moves away. -->
+        <ImageView
+            android:id="@+id/swipe_backdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:foreground="#59000000"
+            android:importantForAccessibility="no"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
         <!-- THE MAIN SWIPABLE CARD - full screen -->
         <androidx.cardview.widget.CardView
             android:id="@+id/swipe_card"
@@ -176,22 +205,14 @@
             app:cardBackgroundColor="@color/black"
             app:cardElevation="0dp">
 
-            <!-- Blurred background (centerCrop) -->
+            <!-- Fill the margins of wide photos without changing the media's fit. -->
             <ImageView
                 android:id="@+id/iv_blur_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:alpha="0.55"
-                android:contentDescription="Blur background"
-                android:visibility="gone" />
-
-            <!-- Dark tint overlay on blur bg -->
-            <View
-                android:id="@+id/blur_tint"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="#66000000"
+                android:alpha="0.33"
+                android:contentDescription="@null"
                 android:visibility="gone" />
 
             <!-- Media: image -->
@@ -211,52 +232,6 @@
                 app:use_controller="false"
                 app:resize_mode="fit" />
 
-            <FrameLayout
-                android:id="@+id/stamp_keep"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="168dp"
-                android:alpha="0"
-                android:background="@drawable/bg_stamp_keep"
-                android:paddingHorizontal="22dp"
-                android:paddingVertical="10dp"
-                android:rotation="-12">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-black"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.08"
-                    android:text="@string/swipe_right_hint"
-                    android:textColor="@color/primary"
-                    android:textSize="34sp" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/stamp_delete"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="168dp"
-                android:alpha="0"
-                android:background="@drawable/bg_stamp_delete"
-                android:paddingHorizontal="22dp"
-                android:paddingVertical="10dp"
-                android:rotation="12">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-black"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.08"
-                    android:text="@string/swipe_left_hint"
-                    android:textColor="@color/secondary"
-                    android:textSize="34sp" />
-            </FrameLayout>
-
             <!-- Favorite stamp overlay (swipe UP) -->
             <FrameLayout
                 android:id="@+id/stamp_favorite"
@@ -270,7 +245,7 @@
                     android:layout_gravity="center_horizontal|bottom"
                     android:layout_marginBottom="160dp"
                     android:src="@drawable/ic_favorite"
-                    app:tint="#FFD700" />
+                    app:tint="@color/favorite_gold" />
             </FrameLayout>
 
             <!-- Video duration badge (top-left) — Liquid Glass badge -->
@@ -285,7 +260,7 @@
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
                 android:textColor="@color/text_primary"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
@@ -302,6 +277,12 @@
             -->
 
         </androidx.cardview.widget.CardView>
+
+        <com.swipedelete.app.ui.widget.SwipeFeedbackView
+            android:id="@+id/swipe_feedback"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:id="@+id/info_overlay"
@@ -427,7 +408,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/all_reviewed"
                 android:textColor="@color/text_primary"
-                android:textSize="26sp" />
+                android:letterSpacing="-0.035" android:textSize="26sp" />
 
             <TextView
                 android:id="@+id/tv_done_summary"
@@ -449,7 +430,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="12dp"
                 android:text="@string/swipe_done_chip"
-                android:textColor="@color/primary"
+                android:textColor="@color/accent_text"
                 android:textSize="12sp" />
 
             <TextView
@@ -460,7 +441,7 @@
                 android:background="@drawable/bg_btn_primary"
                 android:gravity="center"
                 android:text="@string/swipe_done_home"
-                android:textColor="@color/black"
+                android:textColor="@color/action_ink"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -498,7 +479,7 @@
             android:layout_height="56dp"
             android:src="@drawable/ic_trash"
             android:background="@drawable/bg_btn_delete"
-            app:tint="@color/background"
+            app:tint="@color/delete_ink"
             android:padding="16dp"
             android:contentDescription="Sil" />
 
@@ -533,7 +514,7 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:src="@drawable/ic_favorite_border"
-                android:contentDescription="Favori" />
+                android:contentDescription="@string/meme_favorite_add" />
 
             <com.swipedelete.app.ui.widget.CircleImageButton
                 android:id="@+id/btn_add_to_album"
@@ -566,7 +547,7 @@
             android:layout_height="56dp"
             android:src="@drawable/ic_check"
             android:background="@drawable/bg_btn_keep"
-            app:tint="@color/background"
+            app:tint="@color/action_ink"
             android:padding="16dp"
             android:contentDescription="Sakla" />
 

@@ -33,6 +33,17 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/home_duplicates_title" />
+            <TextView
+                android:id="@+id/btn_rescan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:text="@string/duplicate_rescan"
+                android:textColor="@color/accent_text"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <TextView
@@ -49,7 +60,7 @@
     <LinearLayout
         android:id="@+id/summary_card"
         android:layout_width="0dp"
-        android:layout_height="75dp"
+        android:layout_height="wrap_content" android:minHeight="76dp" android:paddingVertical="10dp"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_duplicate_summary"
@@ -73,8 +84,8 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif"
                 android:includeFontPadding="false"
-                android:textColor="@color/badge_warning"
-                android:textSize="22sp"
+                android:textColor="@color/accent_text"
+                android:letterSpacing="-0.03" android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -91,7 +102,7 @@
             android:layout_height="30dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_copy"
-            app:tint="@color/badge_warning" />
+            app:tint="@color/primary" />
     </LinearLayout>
 
     <ProgressBar
@@ -103,7 +114,7 @@
         android:indeterminate="false"
         android:max="1000"
         android:progress="0"
-        android:progressTint="@color/badge_warning"
+        android:progressTint="@color/primary"
         android:progressBackgroundTint="#33FFFFFF"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/top_bar"
@@ -116,28 +127,36 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:layout_marginEnd="20dp"
-        android:textColor="@color/badge_warning"
+        android:textColor="@color/accent_text"
         android:textSize="12sp"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/progress"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <Button
-        android:id="@+id/btn_analyze"
-        android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:background="@drawable/bg_btn_oval_green"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:paddingHorizontal="24dp"
-        android:text="@string/analyze_start"
-        android:textColor="@color/background"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@id/summary_card"
-        app:layout_constraintBottom_toTopOf="@id/btn_delete_selected"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+    <LinearLayout
+        android:id="@+id/scan_intro"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp" android:layout_marginTop="20dp"
+        android:background="@drawable/bg_surface_card" android:padding="20dp"
+        android:orientation="vertical" android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/tv_progress_detail"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <ImageView android:layout_width="56dp" android:layout_height="56dp"
+            android:background="@drawable/bg_icon_circle" android:padding="14dp"
+            android:src="@drawable/ic_copy" app:tint="@color/primary" android:contentDescription="@null"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textSize="18sp" android:letterSpacing="-0.025"
+            android:textStyle="bold" android:textColor="@color/text_primary" android:text="Fotoğraflar ve videolar"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="13sp" android:gravity="center"
+            android:textColor="@color/text_secondary" android:text="@string/duplicate_scan_info"/>
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Siftly.Primary"
+            android:id="@+id/btn_analyze" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="@string/analyze_start" app:cornerRadius="30dp"
+            app:backgroundTint="@color/primary" app:icon="@drawable/ic_search"
+            app:iconTint="@color/action_ink" app:iconGravity="textStart"/>
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_duplicates"
@@ -145,17 +164,17 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingTop="12dp"
-        android:paddingBottom="120dp"
+        android:paddingBottom="12dp" app:layout_goneMarginBottom="92dp"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/summary_card"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btn_delete_selected"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/btn_delete_selected"
         android:layout_width="0dp"
-        android:layout_height="54dp"
+        android:layout_height="wrap_content" android:minHeight="54dp" android:padding="12dp"
         android:layout_marginHorizontal="20dp"
         android:layout_marginBottom="96dp"
         android:background="@drawable/bg_duplicate_action"

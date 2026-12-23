@@ -76,6 +76,9 @@ class OneUiCropView @JvmOverloads constructor(
 
     private enum class Mode { NONE, PAN, MOVE, LEFT, RIGHT, TOP, BOTTOM, TL, TR, BL, BR }
 
+    var drawAnnotations: ((Canvas, Matrix) -> Unit)? = null
+    var onSelectionChanged: (() -> Unit)? = null
+
     fun setImageBitmap(bitmap: Bitmap?) {
         source = bitmap
         if (width > 0 && height > 0) resetTransform()
@@ -112,8 +115,8 @@ class OneUiCropView @JvmOverloads constructor(
     private fun resetTransform() {
         val bmp = source ?: return
         val padX = dp(12f)
-        val padTop = dp(108f)
-        val padBottom = dp(210f)
+        val padTop = dp(12f)
+        val padBottom = dp(12f)
         val availW = (width - padX * 2).coerceAtLeast(1f)
         val availH = (height - padTop - padBottom).coerceAtLeast(1f)
         minScale = min(availW / bmp.width, availH / bmp.height)
@@ -166,6 +169,7 @@ class OneUiCropView @JvmOverloads constructor(
         imageMatrix.postScale(scale, scale)
         imageMatrix.postTranslate(tx, ty)
         canvas.drawBitmap(bmp, imageMatrix, null)
+        drawAnnotations?.invoke(canvas, imageMatrix)
 
         canvas.drawRect(0f, 0f, width.toFloat(), crop.top, dimPaint)
         canvas.drawRect(0f, crop.bottom, width.toFloat(), height.toFloat(), dimPaint)
@@ -196,7 +200,7 @@ class OneUiCropView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (source == null) return false
+        if (!isEnabled || source == null) return false
         scaleDetector.onTouchEvent(event)
         if (event.pointerCount > 1) {
             mode = Mode.NONE
@@ -227,7 +231,10 @@ class OneUiCropView @JvmOverloads constructor(
                 }
                 invalidate()
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> mode = Mode.NONE
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                mode = Mode.NONE
+                onSelectionChanged?.invoke()
+            }
         }
         return true
     }

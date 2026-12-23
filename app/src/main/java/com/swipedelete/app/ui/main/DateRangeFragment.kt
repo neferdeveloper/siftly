@@ -21,7 +21,7 @@ class DateRangeFragment : Fragment(R.layout.fragment_date_range) {
     private var pickingEnd = false
     private var startMillis: Long? = null
     private var endMillis: Long? = null
-    private val dayFormat = SimpleDateFormat("d MMM yyyy", Locale("tr"))
+    private val dayFormat = SimpleDateFormat("d MMMM yyyy", Locale("tr"))
     private val monthFormat = SimpleDateFormat("MMMM yyyy", Locale("tr"))
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -30,7 +30,13 @@ class DateRangeFragment : Fragment(R.layout.fragment_date_range) {
         listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz").forEach { label ->
             binding.weekdayRow.addView(dayLabel(label))
         }
-        binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.btnBack.setOnClickListener {
+            if (pickingEnd) {
+                pickingEnd = false
+                endMillis = null
+                render()
+            } else parentFragmentManager.popBackStack()
+        }
         binding.btnPrevMonth.setOnClickListener { shiftMonth(-1) }
         binding.btnNextMonth.setOnClickListener { shiftMonth(1) }
         binding.btnNext.setOnClickListener { onPrimary() }
@@ -59,31 +65,33 @@ class DateRangeFragment : Fragment(R.layout.fragment_date_range) {
         }
         val end = endMillis ?: return
         if (end < start) return
-        val fm = parentFragmentManager
-        val next = SwipeFragment().apply {
-            arguments = Bundle().apply {
-                putLong("from_date", start)
-                putLong("to_date", endOfDay(end))
-            }
-        }
-        fm.popBackStackImmediate()
-        fm.beginTransaction()
-            .replace(R.id.fragment_container, next)
-            .commit()
+        (activity as? MainActivity)?.navigateToSwipe(0, start, endOfDay(end))
     }
 
     private fun render() {
         binding.tvTitle.setText(if (pickingEnd) R.string.date_pick_end_title else R.string.date_pick_start_title)
+        val compact = resources.configuration.screenHeightDp < 710
+        binding.tvSubtitle.visibility = if (compact) View.GONE else View.VISIBLE
         binding.tvSubtitle.setText(if (pickingEnd) R.string.date_pick_end_desc else R.string.date_pick_start_desc)
-        binding.tvRangeLabel.text = if (pickingEnd) {
-            startMillis?.let { dayFormat.format(it) + " →" }.orEmpty()
-        } else {
-            getString(R.string.date_start_label)
-        }
+        val start = startMillis
+        val end = endMillis
+        binding.rangeSummary.visibility = if (start == null) View.GONE else View.VISIBLE
+        binding.tvRangeLabel.visibility = if (compact) View.GONE else View.VISIBLE
+        binding.tvSelected.gravity = if (compact) Gravity.CENTER else Gravity.START
+        binding.tvRangeLabel.setText(when {
+            start != null && end != null -> R.string.chosen_date_range
+            else -> R.string.date_start_label
+        })
         binding.btnNext.setText(if (pickingEnd) R.string.date_apply_range else R.string.date_go_end)
         binding.stepEnd.setBackgroundColor(ContextCompat.getColor(requireContext(), if (pickingEnd) R.color.primary else R.color.surface_bright))
         val selected = if (pickingEnd) endMillis else startMillis
-        binding.tvSelected.text = selected?.let { dayFormat.format(it) }.orEmpty()
+        binding.btnNext.isEnabled = selected != null
+        binding.btnNext.alpha = if (selected != null) 1f else 0.42f
+        binding.tvSelected.text = when {
+            start != null && end != null -> DateRangeLabel.format(start, end)
+            start != null && pickingEnd -> getString(R.string.starting_from, dayFormat.format(start))
+            else -> start?.let { dayFormat.format(it) }.orEmpty()
+        }
         binding.tvMonth.text = monthFormat.format(shown.time).replaceFirstChar { it.titlecase(Locale("tr")) }
         drawDays()
     }
@@ -91,11 +99,13 @@ class DateRangeFragment : Fragment(R.layout.fragment_date_range) {
     private fun drawDays() {
         binding.calendarGrid.removeAllViews()
         val cursor = (shown.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
-        cursor.add(Calendar.DAY_OF_MONTH, -((cursor.get(Calendar.DAY_OF_WEEK) + 5) % 7))
-        repeat(6) {
+        val offset = (cursor.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val weeks = (offset + cursor.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7
+        cursor.add(Calendar.DAY_OF_MONTH, -offset)
+        repeat(weeks) {
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(if (resources.configuration.screenHeightDp < 740) 39 else 46))
             }
             repeat(7) {
                 val day = cursor.clone() as Calendar
@@ -105,11 +115,18 @@ class DateRangeFragment : Fragment(R.layout.fragment_date_range) {
                     text = day.get(Calendar.DAY_OF_MONTH).toString()
                     gravity = Gravity.CENTER
                     textSize = 14f
-                    alpha = if (day.get(Calendar.MONTH) == shown.get(Calendar.MONTH)) 1f else 0.24f
+                    isEnabled = !pickingEnd || millis >= (startMillis ?: Long.MIN_VALUE)
+                    isSelected = chosen
+                    contentDescription = dayFormat.format(millis)
+                    alpha = when {
+                        !isEnabled -> 0.22f
+                        !chosen && day.get(Calendar.MONTH) != shown.get(Calendar.MONTH) -> 0.5f
+                        else -> 1f
+                    }
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
                     if (chosen) {
                         setBackgroundResource(R.drawable.bg_day_selected)
-                        setTextColor(ContextCompat.getColor(requireContext(), R.color.black))
+                        setTextColor(ContextCompat.getColor(requireContext(), R.color.action_ink))
                     } else {
                         setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
                     }

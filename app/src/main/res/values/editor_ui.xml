@@ -1,0 +1,46 @@
+<resources>
+    <string name="editor_heading">Düzenle</string>
+    <string name="editor_save">Kaydet</string>
+    <string name="editor_saving">Kaydediliyor…</string>
+    <string name="editor_close">Düzenleyiciyi kapat</string>
+    <string name="editor_reset">Kırpmayı sıfırla</string>
+    <string name="editor_red">Kırmızı</string>
+    <string name="editor_white">Beyaz</string>
+    <string name="editor_black">Siyah</string>
+    <string name="editor_yellow">Sarı</string>
+    <string name="editor_blue">Mavi</string>
+    <color name="action_ink">@color/background</color>
+    <color name="nav_ink">@color/background</color>
+    <color name="accent_text">@color/primary</color>
+    <color name="editor_selected">@color/primary</color>
+    <color name="editor_ink">@color/action_ink</color>
+    <style name="EditorSwatch" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_swatch_ring</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <string name="favorites_search">Favorilerde dosya veya albüm ara</string>
+    <string name="favorites_none">Eşleşen favori yok</string>
+    <string name="album_copy_title">Albüme kopyala</string>
+    <string name="folder_hint">Klasör adı</string>
+    <string name="copy_to_folder">Oluştur ve kopyala</string>
+    <string name="album_copied">Albüme kopyalandı</string>
+    <string name="tag_added">Etiket eklendi</string>
+    <color name="active_soft">#29392A</color>
+    <color name="tool_surface">#EA282B30</color>
+    <color name="photo_icon">@color/primary</color>
+    <color name="delete_ink">@color/background</color>
+    <color name="search_hint">#D5E5D1</color>
+    <dimen name="nav_margin">20dp</dimen>
+    <dimen name="nav_bottom">24dp</dimen>
+    <dimen name="nav_padding">6dp</dimen>
+    <dimen name="nav_size">66dp</dimen>
+    <dimen name="nav_icon">20dp</dimen>
+    <dimen name="settings_header">0dp</dimen>
+    <style name="Widget.Siftly.SettingsTitle" parent="Widget.Siftly.Title" />
+    <style name="Widget.Siftly.SettingsSubtitle" parent="" />
+</resources>

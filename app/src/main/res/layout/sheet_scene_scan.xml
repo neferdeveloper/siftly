@@ -11,11 +11,11 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/scan_videos"
             android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Siftly.Primary"
             android:visibility="gone" app:icon="@drawable/ic_play" app:iconGravity="textStart"
-            app:iconTint="@color/background" app:backgroundTint="@color/tertiary" />
+            app:iconTint="@color/black" android:textColor="@color/black" app:backgroundTint="@color/tertiary" />
         <com.google.android.material.button.MaterialButton android:id="@+id/scan_photos"
             android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Siftly.Primary"
             android:layout_marginTop="10dp" android:visibility="gone" app:icon="@drawable/ic_image"
-            app:iconGravity="textStart" app:iconTint="@color/background" />
+            app:iconGravity="textStart" app:iconTint="@color/action_ink" />
         <com.google.android.material.button.MaterialButton android:id="@+id/clear_scan"
             style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"

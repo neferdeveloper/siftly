@@ -16,7 +16,7 @@ import com.swipedelete.app.utils.AppPreferences
 class TrashAdapter(
     private val prefs: AppPreferences,
     private val onItemClick: (TrashItem) -> Unit,
-    private val onItemLongClick: (TrashItem) -> Unit
+    private val onSelectionChanged: () -> Unit
 ) : ListAdapter<TrashItem, TrashAdapter.ViewHolder>(DIFF) {
 
     private val selectedIds = mutableSetOf<Long>()
@@ -44,12 +44,17 @@ class TrashAdapter(
     }
 
     inner class ViewHolder(val binding: ItemTrashBinding) : RecyclerView.ViewHolder(binding.root) {
-        init { binding.ivThumbnail.clipToOutline = true }
+        init {
+            binding.ivThumbnail.clipToOutline = true
+            // The checkbox and the card must update the same set of selected files.
+            binding.checkbox.setOnClickListener { binding.root.performClick() }
+        }
 
         fun bind(item: TrashItem) {
             val isSelected = item.mediaId in selectedIds
             binding.card.alpha = if (selectionMode && !isSelected) 0.6f else 1f
             binding.checkbox.visibility = if (selectionMode) View.VISIBLE else View.GONE
+            binding.checkbox.contentDescription = item.displayName
             binding.checkbox.isChecked = isSelected
 
             Glide.with(binding.ivThumbnail)
@@ -69,9 +74,9 @@ class TrashAdapter(
             } else {
                 binding.root.context.getString(R.string.days_remaining, daysLeft)
             }
-            binding.tvDaysRemaining.setBackgroundResource(R.drawable.bg_chip_coral)
+            binding.tvDaysRemaining.setBackgroundResource(R.drawable.bg_glass_badge)
             binding.tvDaysRemaining.setTextColor(
-                binding.root.context.getColor(if (daysLeft <= 1) R.color.secondary else R.color.primary)
+                binding.root.context.getColor(if (daysLeft <= 1) R.color.secondary else R.color.accent_text)
             )
 
             // File info
@@ -80,9 +85,12 @@ class TrashAdapter(
 
             binding.root.setOnClickListener {
                 if (selectionMode) {
-                    if (isSelected) selectedIds.remove(item.mediaId) else selectedIds.add(item.mediaId)
-                    notifyItemChanged(adapterPosition)
+                    val position = bindingAdapterPosition
+                    if (position == RecyclerView.NO_POSITION) return@setOnClickListener
+                    if (!selectedIds.remove(item.mediaId)) selectedIds.add(item.mediaId)
                     if (selectedIds.isEmpty()) clearSelection()
+                    else notifyItemChanged(position)
+                    onSelectionChanged()
                 } else {
                     onItemClick(item)
                 }
@@ -90,7 +98,7 @@ class TrashAdapter(
             binding.root.setOnLongClickListener {
                 if (!selectionMode) {
                     enterSelectionMode(item)
-                    onItemLongClick(item)
+                    onSelectionChanged()
                 }
                 true
             }

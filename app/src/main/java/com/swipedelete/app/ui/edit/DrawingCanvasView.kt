@@ -1,103 +1,96 @@
 package com.swipedelete.app.ui.edit
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import kotlin.math.min
 
+/** Paths live in preview bitmap pixels, independent of the toolbar and display size. */
 class DrawingCanvasView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
-
-    data class Stroke(val path: Path, val paint: Paint)
-
+    private data class Stroke(val path: Path, val paint: Paint)
     private val strokes = mutableListOf<Stroke>()
-    private val undoneStrokes = mutableListOf<Stroke>()
-    private var currentPath = Path()
-    private var currentPaint = createPaint(Color.RED, 8f)
+    private var current: Stroke? = null
+    private val bounds = RectF()
+    private val toScreen = Matrix()
+    private val toImage = Matrix()
+    private val point = FloatArray(2)
+    private var scale = 1f
+    var strokeColor = Color.RED
+    var onDrawingChanged: (() -> Unit)? = null
 
-    var strokeColor: Int = Color.RED
-        set(value) {
-            field = value
-            currentPaint = createPaint(value, strokeWidth)
-        }
-
-    var strokeWidth: Float = 8f
-        set(value) {
-            field = value
-            currentPaint = createPaint(strokeColor, value)
-        }
-
-    private fun createPaint(color: Int, width: Float): Paint {
-        return Paint().apply {
-            this.color = color
-            this.strokeWidth = width
-            isAntiAlias = true
-            style = Paint.Style.STROKE
-            strokeJoin = Paint.Join.ROUND
-            strokeCap = Paint.Cap.ROUND
-        }
+    fun setImageSize(w: Int, h: Int) {
+        bounds.set(0f, 0f, w.toFloat(), h.toFloat())
+        updateTransform()
+        invalidate()
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        for (stroke in strokes) {
-            canvas.drawPath(stroke.path, stroke.paint)
-        }
-        canvas.drawPath(currentPath, currentPaint)
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        updateTransform()
     }
+
+    private fun updateTransform() {
+        if (bounds.isEmpty || width == 0 || height == 0) return
+        scale = min(width / bounds.width(), height / bounds.height())
+        toScreen.setRectToRect(bounds, RectF(0f, 0f, width.toFloat(), height.toFloat()), Matrix.ScaleToFit.CENTER)
+        toScreen.invert(toImage)
+    }
+
+    fun transformStrokes(matrix: Matrix) {
+        strokes.forEach { it.path.transform(matrix) }
+        current = null
+        invalidate()
+    }
+
+    fun render(canvas: Canvas, matrix: Matrix) {
+        canvas.save()
+        canvas.concat(matrix)
+        canvas.clipRect(bounds)
+        strokes.forEach { canvas.drawPath(it.path, it.paint) }
+        current?.let { canvas.drawPath(it.path, it.paint) }
+        canvas.restore()
+    }
+
+    override fun onDraw(canvas: Canvas) = render(canvas, toScreen)
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val x = event.x
-        val y = event.y
-        when (event.action) {
+        if (bounds.isEmpty || !isEnabled) return false
+        point[0] = event.x
+        point[1] = event.y
+        toImage.mapPoints(point)
+        val x = point[0]
+        val y = point[1]
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                undoneStrokes.clear()
-                currentPath = Path()
-                currentPath.moveTo(x, y)
-                invalidate()
-                return true
+                if (!bounds.contains(x, y)) return false
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = strokeColor
+                    strokeWidth = 3f * resources.displayMetrics.density / scale
+                    style = Paint.Style.STROKE
+                    strokeJoin = Paint.Join.ROUND
+                    strokeCap = Paint.Cap.ROUND
+                }
+                current = Stroke(Path().apply { moveTo(x, y) }, paint)
             }
-            MotionEvent.ACTION_MOVE -> {
-                currentPath.lineTo(x, y)
-                invalidate()
-                return true
-            }
+            MotionEvent.ACTION_MOVE -> current?.path?.lineTo(x, y)
             MotionEvent.ACTION_UP -> {
-                currentPath.lineTo(x, y)
-                strokes.add(Stroke(currentPath, currentPaint))
-                currentPath = Path()
-                invalidate()
-                return true
+                current?.let { it.path.lineTo(x, y); strokes.add(it) }
+                current = null
+                onDrawingChanged?.invoke()
             }
+            MotionEvent.ACTION_CANCEL -> current = null
         }
-        return super.onTouchEvent(event)
+        invalidate()
+        return true
     }
 
     fun undo() {
-        if (strokes.isNotEmpty()) {
-            undoneStrokes.add(strokes.removeAt(strokes.lastIndex))
-            invalidate()
-        }
-    }
-
-    fun redo() {
-        if (undoneStrokes.isNotEmpty()) {
-            strokes.add(undoneStrokes.removeAt(undoneStrokes.lastIndex))
-            invalidate()
-        }
-    }
-
-    fun clear() {
-        strokes.clear()
-        undoneStrokes.clear()
-        currentPath = Path()
+        if (strokes.isEmpty()) return
+        strokes.removeAt(strokes.lastIndex)
+        onDrawingChanged?.invoke()
         invalidate()
     }
 

@@ -87,6 +87,35 @@ class ImageEditorTest {
         }
     }
 
+    @Test fun annotationsFollowThePhotoThroughResizeRotationAndFullResolutionExport() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val layer = DrawingCanvasView(context)
+            layer.layout(0, 0, 400, 600)
+            layer.setImageSize(200, 100)
+            layer.strokeColor = Color.BLUE
+            fun touch(action: Int, x: Float) {
+                val event = android.view.MotionEvent.obtain(0, 0, action, x, 250f, 0)
+                assertTrue(layer.onTouchEvent(event))
+                event.recycle()
+            }
+            touch(android.view.MotionEvent.ACTION_DOWN, 100f)
+            touch(android.view.MotionEvent.ACTION_UP, 300f)
+            layer.layout(0, 0, 600, 400)
+            layer.transformStrokes(android.graphics.Matrix().apply {
+                setRotate(90f)
+                postTranslate(100f, 0f)
+            })
+            layer.setImageSize(100, 200)
+            val result = Bitmap.createBitmap(200, 400, Bitmap.Config.ARGB_8888)
+            layer.render(android.graphics.Canvas(result), android.graphics.Matrix().apply { setScale(2f, 2f) })
+            assertEquals(Color.BLUE, result.getPixel(150, 200))
+            assertEquals(Color.TRANSPARENT, result.getPixel(50, 200))
+            layer.undo()
+            assertFalse(layer.hasDrawing())
+            result.recycle()
+        }
+    }
+
     @Test fun initialFrameIncludesEveryPixelForAllAspectRatios() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             for ((width, height) in listOf(317 to 211, 211 to 317, 4097 to 301, 600 to 5)) {

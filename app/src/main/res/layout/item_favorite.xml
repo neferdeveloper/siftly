@@ -20,7 +20,7 @@
         android:background="@drawable/bg_album_search"
         android:gravity="center"
         android:paddingHorizontal="12dp"
-        android:textColor="@color/primary"
+        android:textColor="@color/accent_text"
         android:textSize="12sp" />
 
     <TextView

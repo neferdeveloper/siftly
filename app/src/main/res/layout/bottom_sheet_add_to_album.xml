@@ -5,7 +5,7 @@
 
     <View style="@style/Widget.Siftly.Handle" />
 
-    <TextView style="@style/Widget.Siftly.SheetTitle" android:text="Albüme ekle" />
+    <TextView style="@style/Widget.Siftly.SheetTitle" android:text="@string/album_copy_title" />
 
     <LinearLayout android:orientation="horizontal"
         android:layout_width="match_parent"
@@ -37,15 +37,21 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <LinearLayout android:orientation="horizontal"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone">
+    <TextView
+        android:id="@+id/btn_new_folder"
+        style="@style/Widget.Siftly.Action"
+        android:drawableStart="@drawable/ic_add_to_album"
+        android:text="@string/album_new_folder" />
 
-        <LinearLayout android:orientation="horizontal" android:id="@+id/btn_new_folder" android:layout_width="0dp" android:layout_height="0dp" />
-        <TextView android:id="@+id/tab_copy" android:layout_width="0dp" android:layout_height="0dp" />
-        <TextView android:id="@+id/tab_move" android:layout_width="0dp" android:layout_height="0dp" />
-    </LinearLayout>
+    <TextView
+        android:id="@+id/empty_albums"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="24dp"
+        android:textColor="@color/text_secondary"
+        android:gravity="center"
+        android:text="@string/album_empty"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_albums"

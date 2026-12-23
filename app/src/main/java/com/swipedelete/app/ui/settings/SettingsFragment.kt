@@ -8,6 +8,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.swipedelete.app.R
+import com.swipedelete.app.SwipeDeleteApplication
 import com.swipedelete.app.data.db.AppDatabase
 import com.swipedelete.app.databinding.FragmentSettingsBinding
 import com.swipedelete.app.utils.AppPreferences
@@ -27,6 +28,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         _binding = FragmentSettingsBinding.bind(view)
         prefs = AppPreferences(requireContext())
 
+        (view.findViewById<View>(R.id.design_credit) as? android.widget.TextView)?.movementMethod =
+            android.text.method.LinkMovementMethod.getInstance()
+        val app = requireActivity().application as SwipeDeleteApplication
+        binding.appearance.check(if (app.oneUi) R.id.appearance_one else R.id.appearance_normal)
+        binding.appearance.setOnCheckedChangeListener { _, id ->
+            when (id) {
+                R.id.appearance_one -> app.selectAppearance(true)
+                R.id.appearance_normal -> app.selectAppearance(false)
+            }
+        }
         setupUI()
         LiquidGlass.clipCircleButtons(view)
     }
@@ -36,13 +47,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val hideDays = prefs.hideDurationDays
         binding.seekbarHideDuration.progress = hideDays - 1
         binding.tvHideDurationValue.text = getString(R.string.settings_hide_days, hideDays)
-        binding.tvHideDurationValue.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary))
+        binding.tvHideDurationValue.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.accent_text))
 
         binding.seekbarHideDuration.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val days = progress + 1
                 binding.tvHideDurationValue.text = getString(R.string.settings_hide_days, days)
-                binding.tvHideDurationValue.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary))
+                binding.tvHideDurationValue.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.accent_text))
                 prefs.hideDurationDays = days
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -76,7 +87,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
         val db = AppDatabase.getInstance(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
-            val count = withContext(Dispatchers.IO) { db.skippedDao().getAll().size }
+            val count = withContext(Dispatchers.IO) { db.skippedDao().deleteExpired(); db.skippedDao().getAllIds().size }
             if (!isAdded) return@launch
             binding.tvResetSkippedDesc.text = getString(
                 R.string.settings_reset_skipped_desc,
@@ -121,6 +132,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             db.skippedDao().deleteAll()
             withContext(Dispatchers.Main) {
                 if (isAdded) {
+                    binding.tvResetSkippedDesc.text = getString(R.string.settings_reset_skipped_desc, prefs.hideDurationDays, 0)
                     Toast.makeText(requireContext(), getString(R.string.reset_done), Toast.LENGTH_SHORT).show()
                 }
             }

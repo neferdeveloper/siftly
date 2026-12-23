@@ -2,16 +2,16 @@
 <resources>
     <!-- Core background palette (from stitch design) -->
     <color name="black">#FF000000</color>
-    <color name="background">#0D0E11</color>
+    <color name="background">#101112</color>
     <color name="background_dark">#FF0E0E0E</color>
-    <color name="background_card">#1B1D22</color>
-    <color name="surface">#191B20</color>
-    <color name="sheet_surface">#1B1D22</color>
-    <color name="sheet_row">#292C32</color>
+    <color name="background_card">#222426</color>
+    <color name="surface">#1B1D1E</color>
+    <color name="sheet_surface">#222426</color>
+    <color name="sheet_row">#303335</color>
     <color name="field_surface">#111317</color>
     <color name="rim">#19FFFFFF</color>
     <color name="press_overlay">#20FFFFFF</color>
-    <color name="nav_active_fill">#218EFF71</color>
+    <color name="nav_active_fill">#FFC0F77D</color>
     <color name="surface_dark">#FF191919</color>
     <color name="surface_container">#FF191919</color>
     <color name="surface_container_high">#FF1F1F1F</color>
@@ -19,23 +19,24 @@
     <color name="surface_bright">#FF2C2C2C</color>
 
     <!-- Primary: neon green #8EFF71 -->
-    <color name="primary">#FF8EFF71</color>
-    <color name="primary_dim">#FF80F064</color>
+    <color name="primary">#FFC0F77D</color>
+    <color name="favorite_gold">#FFD700</color>
+    <color name="primary_dim">#FFB0E76F</color>
     <color name="primary_container">#FF49B732</color>
     <color name="on_primary">#FF0D6100</color>
-    <color name="accent_green">#FF8EFF71</color>
+    <color name="accent_green">#FFC0F77D</color>
     <color name="accent_green_dark">#FF49B732</color>
-    <color name="accent_green_light">#FF80F064</color>
+    <color name="accent_green_light">#FFB0E76F</color>
     <color name="accent_green_glow">#338EFF71</color>
 
     <!-- Secondary: coral red #FF7166 -->
-    <color name="secondary">#FFFF7166</color>
+    <color name="secondary">#FFFFA69E</color>
     <color name="secondary_dim">#FFE51A22</color>
     <color name="secondary_container">#FFC00014</color>
     <color name="on_secondary">#FF4A0003</color>
-    <color name="accent_red">#FFFF7351</color>
+    <color name="accent_red">#FFFFA69E</color>
     <color name="accent_red_dark">#FFD32F2F</color>
-    <color name="accent_red_light">#FFFF7166</color>
+    <color name="accent_red_light">#FFFFA69E</color>
     <color name="accent_red_glow">#33FF7351</color>
 
     <!-- Tertiary: cyan #9FFAFF -->
@@ -45,8 +46,8 @@
     <!-- Text colors -->
     <color name="text_primary">#FFFFFFFF</color>
     <color name="on_surface">#FFFFFFFF</color>
-    <color name="text_secondary">#B9BDC6</color>
-    <color name="on_surface_variant">#B9BDC6</color>
+    <color name="text_secondary">#C6C9C4</color>
+    <color name="on_surface_variant">#C6C9C4</color>
     <color name="text_hint">#66FFFFFF</color>
     <color name="text_disabled">#40FFFFFF</color>
 
@@ -71,7 +72,7 @@
 
     <!-- Trash badges -->
     <color name="badge_warning">#FFFFC107</color>
-    <color name="badge_danger">#FFFF7166</color>
+    <color name="badge_danger">#FFFFA69E</color>
     <color name="badge_on_warning">#FF000000</color>
 
     <!-- App launcher icon background -->

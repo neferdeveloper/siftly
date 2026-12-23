@@ -8,7 +8,8 @@ data class SkippedItem(
     @PrimaryKey
     val mediaId: Long,
     val skippedAt: Long = System.currentTimeMillis(), // epoch millis
-    val hideDurationDays: Int = 30 // configurable per-item at skip time
+    val hideDurationDays: Int = 30,
+    val fileKey: String? = null
 ) {
     /** Returns true if this item should be shown again (hide period expired) */
     fun isExpired(): Boolean {

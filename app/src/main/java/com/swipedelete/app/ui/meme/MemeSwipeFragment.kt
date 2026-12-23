@@ -26,6 +26,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.swipedelete.app.R
 import com.swipedelete.app.data.model.MediaItem
 import com.swipedelete.app.data.repository.MediaRepository
+import com.swipedelete.app.ui.widget.showSwipeBackdrop
 import com.swipedelete.app.utils.AppPreferences
 import com.swipedelete.app.utils.LiquidGlass
 import kotlinx.coroutines.launch
@@ -52,8 +53,6 @@ class MemeSwipeFragment : Fragment() {
     // Views
     private lateinit var swipeCard: View
     private lateinit var ivMedia: ImageView
-    private lateinit var ivBlurBg: ImageView
-    private lateinit var blurTint: View
     private lateinit var playerView: androidx.media3.ui.PlayerView
     private lateinit var stampKeep: View
     private lateinit var stampDelete: View
@@ -78,8 +77,6 @@ class MemeSwipeFragment : Fragment() {
         // Bind views
         swipeCard = view.findViewById(R.id.swipe_card)
         ivMedia = view.findViewById(R.id.iv_media)
-        ivBlurBg = view.findViewById(R.id.iv_blur_bg)
-        blurTint = view.findViewById(R.id.blur_tint)
         playerView = view.findViewById(R.id.player_view)
         stampKeep = view.findViewById(R.id.stamp_keep)
         stampDelete = view.findViewById(R.id.stamp_delete)
@@ -141,13 +138,18 @@ class MemeSwipeFragment : Fragment() {
 
     private fun showCurrentItem() {
         val item = currentItem
+        showSwipeBackdrop(item)
         if (item == null) {
+            view?.findViewById<View>(R.id.tag_input_row)?.visibility = View.GONE
+            view?.findViewById<View>(R.id.action_row)?.visibility = View.GONE
             emptyState.visibility = View.VISIBLE
             swipeCard.visibility = View.GONE
             releasePlayer()
             return
         }
 
+        view?.findViewById<View>(R.id.tag_input_row)?.visibility = View.VISIBLE
+        view?.findViewById<View>(R.id.action_row)?.visibility = View.VISIBLE
         emptyState.visibility = View.GONE
         swipeCard.visibility = View.VISIBLE
         swipeCard.translationX = 0f
@@ -176,28 +178,11 @@ class MemeSwipeFragment : Fragment() {
         playerView.visibility = View.GONE
         ivMedia.visibility = View.VISIBLE
 
-        val needsBlur = item.width > 0 && item.height > 0 && (item.width.toFloat() / item.height > 0.85f)
-        if (needsBlur) {
-            ivBlurBg.visibility = View.VISIBLE
-            blurTint.visibility = View.VISIBLE
-            Glide.with(this)
-                .load(item.uri)
-                .transform(
-                    com.bumptech.glide.load.resource.bitmap.CenterCrop(),
-                    com.swipedelete.app.utils.BlurTransformation(22f, 5)
-                )
-                .into(ivBlurBg)
-        } else {
-            ivBlurBg.visibility = View.GONE
-            blurTint.visibility = View.GONE
-        }
         Glide.with(this).load(item.uri).into(ivMedia)
     }
 
     private fun showVideo(item: MediaItem) {
         ivMedia.visibility = View.GONE
-        ivBlurBg.visibility = View.GONE
-        blurTint.visibility = View.GONE
         playerView.visibility = View.VISIBLE
         releasePlayer()
         player = ExoPlayer.Builder(requireContext()).build().also { exo ->

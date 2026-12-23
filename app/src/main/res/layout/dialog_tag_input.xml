@@ -54,6 +54,6 @@
         android:text="@string/tag_save"
         app:icon="@drawable/ic_check"
         app:iconGravity="textStart"
-        app:iconTint="@color/background" />
+        app:iconTint="@color/action_ink" />
 
 </LinearLayout>

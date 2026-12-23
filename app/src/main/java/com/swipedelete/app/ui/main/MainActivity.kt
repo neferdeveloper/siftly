@@ -6,11 +6,15 @@ import android.view.View
 import android.view.animation.OvershootInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.swipedelete.app.R
 import com.swipedelete.app.data.repository.MediaRepository
 import com.swipedelete.app.databinding.ActivityMainBinding
+import com.swipedelete.app.ui.duplicates.DuplicateFinderFragment
+import com.swipedelete.app.ui.duplicates.DuplicateScanViewModel
 import com.swipedelete.app.ui.settings.SettingsFragment
 import com.swipedelete.app.ui.trash.TrashFragment
 import com.swipedelete.app.utils.LiquidGlass
@@ -19,6 +23,7 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val duplicateScan: DuplicateScanViewModel by viewModels()
     private var currentTab = 0 // 0=Home, 1=Swipe, 2=Trash, 3=Settings
 
     private val trashViewModel: com.swipedelete.app.ui.trash.TrashViewModel by viewModels()
@@ -43,6 +48,7 @@ class MainActivity : AppCompatActivity() {
 
         setupBottomNav()
         setupUndoButton()
+        setupScanBar()
 
         currentTab = savedInstanceState?.getInt("current_tab", 0) ?: 0
         if (savedInstanceState == null) navigateToTab(0) else updateNavHighlight(currentTab)
@@ -53,6 +59,36 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (savedInstanceState == null) cleanupExpiredTrashOnOpen()
+    }
+
+    private fun setupScanBar() {
+        val manager = supportFragmentManager
+        fun showProgress() {
+            val status = duplicateScan.progress.value ?: return
+            val visible = status.running && manager.findFragmentById(R.id.fragment_container) !is DuplicateFinderFragment
+            if (binding.duplicateScanBar.isVisible != visible) {
+                binding.duplicateScanBar.isVisible = visible
+                val space = if (visible) resources.getDimensionPixelSize(R.dimen.duplicate_bar_height) else 0
+                binding.fragmentContainer.updateLayoutParams<android.view.ViewGroup.MarginLayoutParams> {
+                    bottomMargin = space
+                }
+                binding.btnNavUndo.translationY = -space.toFloat()
+            }
+            if (!visible) return
+            binding.duplicateBarProgress.isIndeterminate = status.total == 0
+            binding.duplicateBarProgress.max = status.total.coerceAtLeast(1)
+            binding.duplicateBarProgress.progress = status.scanned
+            binding.duplicateBarPercent.text = if (status.total == 0) "…" else getString(R.string.duplicate_percent,
+                (status.scanned * 100L / status.total.coerceAtLeast(1)).toInt())
+        }
+        duplicateScan.progress.observe(this) { showProgress() }
+        manager.addOnBackStackChangedListener { showProgress() }
+        binding.duplicateScanBar.setOnClickListener {
+            if (!manager.isStateSaved && manager.findFragmentById(R.id.fragment_container) !is DuplicateFinderFragment) {
+                manager.beginTransaction().replace(R.id.fragment_container, DuplicateFinderFragment())
+                    .addToBackStack("duplicates").commit()
+            }
+        }
     }
 
     private fun launchExpiredDelete(sender: android.content.IntentSender) {
@@ -152,9 +188,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Navigate to swipe screen and pre-select a tab filter (0=all, 1=photos, 2=videos) */
-    fun navigateToSwipe(filterTab: Int) {
+    fun navigateToSwipe(filterTab: Int, fromDate: Long? = null, toDate: Long? = null) {
         val fragment = SwipeFragment().apply {
-            arguments = Bundle().apply { putInt("initial_filter", filterTab) }
+            arguments = Bundle().apply {
+                putInt("initial_filter", filterTab)
+                if (fromDate != null && toDate != null) {
+                    putLong("from_date", fromDate)
+                    putLong("to_date", toDate)
+                }
+            }
         }
         val prevTab = currentTab
         currentTab = 1
@@ -172,7 +214,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateNavHighlight(selected: Int) {
-        val primaryColor = ContextCompat.getColor(this, R.color.primary)
+        val primaryColor = ContextCompat.getColor(this, R.color.nav_ink)
         val muted = ContextCompat.getColor(this, R.color.text_secondary)
         val tabs = listOf(binding.navHome, binding.navSwipe, binding.navTrash, binding.navSettings)
         val icons = listOf(binding.navIconHome, binding.navIconSwipe, binding.navIconTrash, binding.navIconSettings)

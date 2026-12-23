@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Siftly Test</string>
+    <bool name="default_one_ui">true</bool>
+</resources>

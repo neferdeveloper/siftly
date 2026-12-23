@@ -19,6 +19,14 @@ interface SkippedDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SkippedItem)
 
+    @Query("UPDATE skipped_items SET fileKey = :key WHERE mediaId = :id AND fileKey IS NULL")
+    suspend fun attachKey(id: Long, key: String)
+
+    @Transaction
+    suspend fun attachKeys(keys: Map<Long, String>) {
+        for ((id, key) in keys) attachKey(id, key)
+    }
+
     @Delete
     suspend fun delete(item: SkippedItem)
 

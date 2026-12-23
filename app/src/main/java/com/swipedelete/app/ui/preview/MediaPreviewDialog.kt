@@ -94,6 +94,8 @@ class MediaPreviewDialog : DialogFragment() {
         val uri = Uri.parse(uriStr)
         val isVideo = arguments?.getBoolean(ARG_IS_VIDEO, false) ?: false
 
+        binding.tvPopupTitle.text = arguments?.getString(ARG_TITLE).orEmpty()
+        binding.tvZoomPercent.text = getString(R.string.preview_zoom_percent, 100)
         binding.btnPopupClose.setOnClickListener { dismiss() }
         binding.root.setOnClickListener { dismiss() }
         binding.ivZoom.setOnClickListener { }

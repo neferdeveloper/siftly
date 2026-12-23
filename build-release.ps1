@@ -1,4 +1,4 @@
-param([switch]$CopyToDesktop)
+param([switch]$CopyToDesktop, [switch]$OneUi)
 
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
@@ -11,15 +11,26 @@ try {
     New-Item -ItemType Directory -Path $buildTemp -Force | Out-Null
     # Windows Unix domain sockets cannot use the abbreviated user temp path.
     $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$buildTemp"
-    & .\gradlew.bat testDebugUnitTest lintDebug assembleRelease --console=plain
+    $gradleOptions = @('--console=plain')
+    $name = 'Siftly-1.9-release'
+    if ($OneUi) {
+        $gradleOptions += '-PoneUi'
+        $name = 'Siftly-One-UI-Prototip'
+    }
+    # Reuse the isolated cache when this machine has one.
+    $cache = Join-Path $env:USERPROFILE '.gradle-siftly'
+    if (Test-Path -LiteralPath "$cache\caches") {
+        $gradleOptions += @('--gradle-user-home', $cache, '--project-cache-dir', '.gradle-siftly')
+    }
+    & .\gradlew.bat @gradleOptions testDebugUnitTest lintDebug assembleRelease
     if ($LASTEXITCODE -ne 0) { throw 'Release checks failed.' }
 
     $apk = Join-Path $PSScriptRoot 'app\build\outputs\apk\release\app-release.apk'
     if ($CopyToDesktop) {
-        $destination = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Siftly-1.0-release.apk'
+        $destination = Join-Path ([Environment]::GetFolderPath('Desktop')) ("$name.apk")
         if (Test-Path -LiteralPath $destination) {
             if ((Get-FileHash -LiteralPath $apk).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) {
-                $destination = Join-Path ([Environment]::GetFolderPath('Desktop')) ("Siftly-1.0-release-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.apk')
+                $destination = Join-Path ([Environment]::GetFolderPath('Desktop')) ("$name-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.apk')
             }
         }
         Copy-Item -LiteralPath $apk -Destination $destination -Force

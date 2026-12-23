@@ -1,6 +1,7 @@
 package com.swipedelete.app.ui.albums
 
 import android.os.Bundle
+import com.swipedelete.app.ui.main.bindLibrarySearch
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -35,10 +36,7 @@ class AlbumFragment : Fragment() {
         view.findViewById<View>(R.id.btn_back).setOnClickListener {
             parentFragmentManager.popBackStack()
         }
-        view.findViewById<View>(R.id.btn_search).setOnClickListener {
-            search.visibility = if (search.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            if (search.visibility == View.VISIBLE) search.requestFocus()
-        }
+        bindLibrarySearch(view.findViewById(R.id.btn_search), search)
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -49,7 +47,7 @@ class AlbumFragment : Fragment() {
             albums.clear()
             albums.addAll(MediaRepository(requireContext()).loadAlbums())
             progress.visibility = View.GONE
-            apply("", empty)
+            apply(search.text.toString(), empty)
         }
     }
 

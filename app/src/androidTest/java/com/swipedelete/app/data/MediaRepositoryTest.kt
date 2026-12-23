@@ -2,8 +2,10 @@ package com.swipedelete.app.data
 
 import android.content.ContentValues
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.provider.MediaStore
+import android.widget.ImageView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -13,6 +15,9 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.isSelected
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.swipedelete.app.R
@@ -23,6 +28,7 @@ import com.swipedelete.app.data.model.TrashItem
 import com.swipedelete.app.data.repository.MediaRepository
 import com.swipedelete.app.ui.trash.TrashViewModel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -137,6 +143,36 @@ class MediaRepositoryTest {
         assertFalse(repo.loadMedia(includeSkipped = true).any { it.id == id })
     }
 
+    @Test fun favoriteFilterKeepsItsIndicatorAfterRecreation() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            onView(withId(R.id.nav_swipe)).perform(click())
+            val filter = onView(withId(R.id.btn_hide_favorites))
+            filter.check(matches(allOf(not(isSelected()), withContentDescription(R.string.hide_favorites))))
+            filter.perform(click())
+            filter.check(matches(allOf(isSelected(), withContentDescription(R.string.show_favorites))))
+            scenario.recreate()
+            onView(withId(R.id.btn_hide_favorites))
+                .check(matches(allOf(isSelected(), withContentDescription(R.string.show_favorites))))
+                .perform(click())
+                .check(matches(allOf(not(isSelected()), withContentDescription(R.string.hide_favorites))))
+        }
+    }
+
+    @Test fun trashCheckboxAndSelectionButtonAgree() {
+        val row = trash(image())
+        runBlocking { db.trashDao().insert(row) }
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.nav_trash)).perform(click())
+            val select = onView(withId(R.id.btn_select_mode))
+            awaitCondition { select.check(matches(isEnabled())); true }
+            select.perform(click()).check(matches(withContentDescription(R.string.cancel)))
+            onView(withId(R.id.btn_cancel_select)).check(matches(withText(R.string.cancel)))
+            onView(withId(R.id.checkbox)).perform(click())
+            select.check(matches(allOf(not(isSelected()), withContentDescription(R.string.trash_select_items))))
+            onView(withId(R.id.selection_bar)).check(matches(not(isDisplayed())))
+        }
+    }
+
     @Test fun settingsTabSurvivesActivityRecreation() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.nav_settings)).perform(click())
@@ -159,14 +195,135 @@ class MediaRepositoryTest {
         val uri = image()
         val id = android.content.ContentUris.parseId(uri)
         testIds += id
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.nav_swipe)).perform(click())
             awaitCondition { onView(withId(R.id.swipe_card)).check(matches(isDisplayed())); true }
+            fun awaitPreview() = awaitCondition {
+                var loaded = false
+                scenario.onActivity { activity ->
+                    val backdrop = activity.findViewById<ImageView>(R.id.swipe_backdrop)
+                    val preview = (backdrop.drawable as? BitmapDrawable)?.bitmap
+                    loaded = backdrop.isShown && preview != null && maxOf(preview.width, preview.height) <= 208
+                }
+                loaded
+            }
+            awaitPreview()
             onView(withId(R.id.btn_delete)).perform(click())
             awaitCondition { runBlocking { db.trashDao().getById(id) != null } }
+            // Persistence starts immediately. Undo becomes available once the card has left the screen.
+            awaitCondition {
+                onView(withId(R.id.btn_nav_undo)).check(matches(isDisplayed()))
+                true
+            }
             onView(withId(R.id.btn_nav_undo)).perform(click())
             awaitCondition { runBlocking { db.trashDao().getById(id) == null } }
             onView(withId(R.id.swipe_card)).check(matches(isDisplayed()))
+            awaitPreview()
+        }
+    }
+
+    @Test fun oldSkipGetsAStableKeyAndSurvivesReindex() = runBlocking {
+        val uri = image()
+        val id = android.content.ContentUris.parseId(uri)
+        val other = -System.nanoTime()
+        testIds.addAll(listOf(id, other))
+        db.skippedDao().insert(SkippedItem(id))
+        val before = repo.gallerySummary()
+        val saved = requireNotNull(db.skippedDao().getById(id))
+        assertNotNull(saved.fileKey)
+        db.skippedDao().deleteById(id)
+        db.skippedDao().insert(saved.copy(mediaId = other))
+        assertTrue(repo.loadMedia(includeSkipped = true).any { it.id == id })
+        assertFalse(repo.loadMedia().any { it.id == id })
+        assertFalse(repo.loadMediaForAlbum("SiftlyTests").any { it.id == id })
+        assertEquals(before.photos, repo.gallerySummary().photos)
+    }
+
+    @Test fun acceptedSwipePersistsWhenCallerIsCancelled() = runBlocking {
+        val uri = image()
+        val id = android.content.ContentUris.parseId(uri)
+        testIds += id
+        val item = repo.loadMedia().first { it.id == id }
+        val operation = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            repo.recordSwipe(item, false)
+        }
+        operation.cancel()
+        operation.join()
+        assertFalse(repo.loadMedia().any { it.id == id })
+        repo.unskipItem(id)
+        assertTrue(repo.loadMedia().any { it.id == id })
+    }
+
+    @Test fun duplicateScanIsManualAndSurvivesSwitchingToSwipe() {
+        val ids = List(3) { android.content.ContentUris.parseId(image()) }
+        testIds.addAll(ids)
+        repeat(2) {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    val manager = activity.supportFragmentManager
+                    manager.beginTransaction().replace(R.id.fragment_container,
+                        com.swipedelete.app.ui.duplicates.DuplicateFinderFragment()).addToBackStack("duplicates").commit()
+                    manager.executePendingTransactions()
+                    val model = androidx.lifecycle.ViewModelProvider(activity)[com.swipedelete.app.ui.duplicates.DuplicateScanViewModel::class.java]
+                    assertEquals(com.swipedelete.app.ui.duplicates.ScanPhase.IDLE, model.progress.value!!.phase)
+                    activity.findViewById<android.view.View>(R.id.btn_analyze).performClick()
+                    assertTrue(model.progress.value!!.running)
+                    activity.navigateToTab(1)
+                    manager.executePendingTransactions()
+                    val bar = activity.findViewById<android.view.View>(R.id.duplicate_scan_bar)
+                    assertEquals(android.view.View.VISIBLE, bar.visibility)
+                    bar.performClick()
+                    manager.executePendingTransactions()
+                    assertEquals(android.view.View.GONE, bar.visibility)
+                    assertTrue(model.progress.value!!.running)
+                }
+                awaitCondition {
+                    var finished = false
+                    scenario.onActivity { activity ->
+                        val model = androidx.lifecycle.ViewModelProvider(activity)[com.swipedelete.app.ui.duplicates.DuplicateScanViewModel::class.java]
+                        finished = model.progress.value!!.phase == com.swipedelete.app.ui.duplicates.ScanPhase.FINISHED &&
+                            model.groups.value!!.any { group -> group.items.map { it.id }.containsAll(ids) }
+                    }
+                    finished
+                }
+                onView(withId(R.id.btn_rescan)).check(matches(isDisplayed()))
+            }
+        }
+    }
+
+    @Test fun duplicateScanPublishesEarlyAndInvalidatesChangedEntries() = runBlocking {
+        val ids = List(4) { android.content.ContentUris.parseId(image()) }
+        testIds.addAll(ids)
+        val images = repo.loadMedia().filter { it.id in ids }
+        assertEquals(4, images.size)
+        val scanner = com.swipedelete.app.ui.duplicates.DuplicateScanner(application, setOf(ids.first()))
+        val updates = arrayListOf<com.swipedelete.app.ui.duplicates.ScanUpdate>()
+        scanner.scan(images) { updates.add(it) }
+        assertEquals(4, updates.last().scanned)
+        assertTrue(updates.any { it.scanned < 4 && it.changes.isNotEmpty() })
+        assertTrue(updates.zipWithNext().all { (a,b) -> b.scanned >= a.scanned })
+        val group = updates.flatMap { it.changes.values }.last()
+        assertTrue(group.items.map { it.id }.containsAll(ids))
+        assertTrue(group.exact)
+        val secondRun = arrayListOf<com.swipedelete.app.ui.duplicates.ScanUpdate>()
+        scanner.scan(images) { secondRun.add(it) }
+        assertEquals(ids.toSet(), secondRun.flatMap { it.changes.values }.last().items.map { it.id }.toSet())
+        assertEquals(4, secondRun.last().reused)
+        val newId = android.content.ContentUris.parseId(image())
+        testIds += newId
+        val added = repo.loadMedia().first { it.id == newId }
+        val merged = mutableMapOf<Long, com.swipedelete.app.ui.duplicates.DuplicateGroup>()
+        scanner.scan(listOf(added) + images) {
+            if (it.scanned == 5) assertEquals(4, it.reused)
+            merged.putAll(it.changes)
+        }
+        assertEquals((ids + newId).toSet(), merged.values.single().items.map { it.id }.toSet())
+        assertFalse(group.extras.contains(ids.first()))
+        com.swipedelete.app.ui.duplicates.DuplicateCache(application).use { cache ->
+            val cached = cache.load(images)
+            assertEquals(4, cached.size)
+            assertEquals(1, cached.values.first().frames.size)
+            assertEquals(3, cache.load(images.drop(1)+images.first().copy(generation = images.first().generation+1)).size)
         }
     }
 
