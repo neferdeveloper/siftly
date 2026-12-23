@@ -1,7 +1,16 @@
 # Siftly
 
+![Siftly: ana sayfa ve kaydırma ekranı](docs/kapak.webp)
+
 Galerinizi kaydırarak temizleyen çevrimdışı Android uygulaması: sola kaydır sil, sağa kaydır sakla.
 İnternet izni yoktur; tüm işlemler cihazda yapılır.
+
+## Ekranlar
+
+<p>
+  <img src="docs/ekran-1.webp" width="260" alt="Siftly: ana sayfa ve kaydırma ekranı 1" />
+  <img src="docs/ekran-2.webp" width="260" alt="Siftly: ana sayfa ve kaydırma ekranı 2" />
+</p>
 
 ## Özellikler
 
@@ -13,6 +22,8 @@ Galerinizi kaydırarak temizleyen çevrimdışı Android uygulaması: sola kayd�
 - **Düzenleyici:** kırpma (dikdörtgen, döndürme), PNG/JPEG/WebP koruyarak üzerine kaydetme.
 - **Yerel yapay zekâ ile arama:** TinyCLIP tabanlı sahne etiketleme ve metinle görsel arama
   (`scenes.onnx` modeli uygulamaya gömülüdür, çevrimdışı çalışır).
+- **Benzer görüntüler:** birbirine benzeyen fotoğrafları bulup yan yana gösterir.
+- **Mizah araması:** kaydettiğiniz komik görselleri sahneye veya üzerindeki yazıya göre bulur.
 - **Ayarlar:** saklama süresi, kaydırma hassasiyeti, otomatik silme onayı, çöp kutusu süresi.
 - Modern Android 13+ fotoğraf/video izinleri; eski sürümler için uyumluluk.
 - Arayüz yazı tipleri Imperial Script ve Lexend'dir (SIL OFL 1.1).
@@ -21,8 +32,7 @@ Galerinizi kaydırarak temizleyen çevrimdışı Android uygulaması: sola kayd�
 
 Releases bölümündeki APK dosyaları:
 
-- `Siftly-arm64.apk` — çoğu modern telefon (arm64-v8a)
-- `Siftly-universal.apk` — tüm mimariler
+- `Siftly-<sürüm>-universal.apk` — tüm mimariler
 
 > Not: APK'lar depodaki örnek imza bilgileri olmadan debug anahtarıyla imzalanmıştır.
 
