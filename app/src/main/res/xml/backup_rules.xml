@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Only the cosmetic appearance preference may leave the device.
+         Never back up media URIs, tags, decisions, database sidecars or caches. -->
+    <include domain="sharedpref" path="appearance.xml" />
+</full-backup-content>

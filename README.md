@@ -5,6 +5,12 @@
 Galerinizi kaydırarak temizleyen çevrimdışı Android uygulaması: sola kaydır sil, sağa kaydır sakla.
 İnternet izni yoktur; tüm işlemler cihazda yapılır.
 
+## Gizlilik ve Android yedekleri
+
+Android bulut yedekleme ve cihazlar arası uygulama verisi aktarımına yalnızca görünüm tercihi dahildir. Medya URI'leri, etiketler, saklama/çöp kutusu kararları, tarama önbellekleri ve bunlarla aynı dosyada bulunan kaydırma ayarları cihazda kalır. Uygulamayı kaldırıp yeniden kurduğunuzda veya başka bir cihaza geçerken bu verilerin ve ayarların uygulama yedeğinden geri gelmesi beklenmemelidir. Bu kural mevcut cihazdaki verileri silmez; Android'in galeri fotoğraf/video yedekleri ayrı yönetilir.
+
+Yedekleme izin listesinin güvenlik kontrolü: `python tools/check_backup_rules.py` (Python 3; Android cihazı gerektirmez).
+
 ## Ekranlar
 
 <p>
