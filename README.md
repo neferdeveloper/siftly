@@ -40,7 +40,7 @@ Releases bölümündeki APK dosyaları:
 
 - `Siftly-<sürüm>-universal.apk` — tüm mimariler
 
-> Not: APK'lar depodaki örnek imza bilgileri olmadan debug anahtarıyla imzalanmıştır.
+> Not: Yerel imzalama bilgileri olmadan kaynak koddan derlenen APK debug anahtarıyla imzalanır. Resmî GitHub Releases sürümlerinde mevcut yayın imzası korunur.
 
 ## Derleme
 
